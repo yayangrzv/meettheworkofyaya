@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #ececeb;
+  --ink: #141414;
+  --mut: #83837f;
+  --sub: #565654;
+  --line: #d6d6d4;
+  --line2: #e1e1df;
+  --accent: oklch(0.52 0.13 262);
+  --panel: #e2e2e0;
+  --glass: rgba(255, 255, 255, 0.5);
+  --gline: rgba(255, 255, 255, 0.72);
+  --gsh: 0 10px 34px rgba(20, 20, 28, 0.07);
+  --blur: blur(18px) saturate(1.35);
+
+  /* primary ("Selected works") button */
+  --pbg: linear-gradient(180deg, #d6e4ff, #9cbfff);
+  --pbd: #6f9bf0;
+  --pring: rgba(126, 164, 255, 0.34);
+  --pfg: #0f1319;
+
+  /* secondary (pill) buttons */
+  --sbg: linear-gradient(180deg, #ffffff, #e4e4e2);
+  --sbd: #c4c4c1;
+  --sring: rgba(20, 20, 20, 0.07);
+  --sfg: #141414;
+
+  --ambient-opacity: 1;
+}
+
+[data-theme="dark"] {
+  --bg: #111110;
+  --ink: #ededec;
+  --mut: #83837f;
+  --sub: #a9a9a6;
+  --line: #2b2b2a;
+  --line2: #202020;
+  --accent: oklch(0.76 0.12 262);
+  --panel: #1a1a19;
+  --glass: rgba(255, 255, 255, 0.055);
+  --gline: rgba(255, 255, 255, 0.11);
+  --gsh: 0 10px 34px rgba(0, 0, 0, 0.42);
+
+  --pbg: linear-gradient(180deg, #6f9bf0, #3f6ac6);
+  --pbd: #87aaf2;
+  --pring: rgba(96, 136, 224, 0.26);
+  --pfg: #f5f8ff;
+
+  --sbg: linear-gradient(180deg, #2c2c2b, #1d1d1c);
+  --sbd: #3c3c3a;
+  --sring: rgba(255, 255, 255, 0.06);
+  --sfg: #ededec;
+
+  --ambient-opacity: 0.5;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-sub: var(--sub);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-accent: var(--accent);
+  --color-panel: var(--panel);
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), cursive;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--pfg);
+}
+
+/* ---------- Keyboard focus states, everywhere ---------- */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------- Ambient background wash ---------- */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--ambient-opacity);
+  background:
+    radial-gradient(55% 45% at 14% 6%, oklch(0.88 0.055 262 / 0.6), transparent 70%),
+    radial-gradient(45% 40% at 88% 26%, oklch(0.89 0.045 196 / 0.5), transparent 70%),
+    radial-gradient(45% 38% at 62% 90%, oklch(0.89 0.05 330 / 0.4), transparent 70%);
+}
+
+/* ---------- Glass surface ---------- */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--gline);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  box-shadow: var(--gsh);
+  border-radius: 16px;
+}
+
+/* ---------- Eyebrow / section numbering ---------- */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: var(--pbg);
+  border: 1px solid var(--pbd);
+  color: var(--pfg);
+  box-shadow: 0 0 0 5px var(--pring);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  background: var(--sbg);
+  border: 1px solid var(--sbd);
+  color: var(--sfg);
+  box-shadow: 0 0 0 5px var(--sring);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+.btn-secondary:hover {
+  filter: brightness(1.06);
+}
+.btn-secondary:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Marker highlight ---------- */
+.highlight {
+  position: relative;
+  white-space: normal;
+}
+.highlight::before {
+  content: "";
+  position: absolute;
+  left: -0.15em;
+  right: -0.15em;
+  top: 0.18em;
+  bottom: 0.08em;
+  background: rgba(250, 208, 64, 0.52);
+  transform: rotate(-1deg) skew(-3deg);
+  border-radius: 40% 45% 40% 48% / 55% 45% 55% 45%;
+  z-index: -1;
+}
+
+/* ---------- Placeholder image pattern ("still building") ---------- */
+.placeholder-pattern {
+  position: relative;
+  background-color: var(--panel);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--line) 0px,
+    var(--line) 1.5px,
+    transparent 1.5px,
+    transparent 14px
+  );
+  overflow: hidden;
+}
+[data-theme="dark"] .placeholder-pattern {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--line2) 0px,
+    var(--line2) 1.5px,
+    transparent 1.5px,
+    transparent 14px
+  );
+}
+
+/* ---------- Grain overlay ---------- */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* ---------- Hero blobs (desktop, ≥900px) ---------- */
+.hero-blobs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
+}
+.hero-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  will-change: transform;
+}
+.hero-blob-1 {
+  width: 46vw;
+  height: 46vw;
+  left: -8%;
+  top: -6%;
+  background: #fbf7ff;
+  animation: drift-a 70s ease-in-out infinite;
+}
+.hero-blob-2 {
+  width: 40vw;
+  height: 40vw;
+  right: -10%;
+  top: 6%;
+  background: #dadbb4;
+  animation: drift-b 85s ease-in-out infinite;
+}
+.hero-blob-3 {
+  width: 38vw;
+  height: 38vw;
+  left: 24%;
+  bottom: -14%;
+  background: #e1c6d6;
+  animation: drift-c 90s ease-in-out infinite;
+}
+[data-theme="dark"] .hero-blob-1,
+[data-theme="dark"] .hero-blob-2,
+[data-theme="dark"] .hero-blob-3 {
+  opacity: 0.18;
+}
+
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, 4vh, 0) scale(1.12); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-5vw, 5vh, 0) scale(1.08); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, -4vh, 0) scale(1.15); }
+}
+
+/* Mobile: flat gradient wash instead of animated blobs */
+@media (max-width: 900px) {
+  .hero-blobs { display: none; }
+  .hero-flat-wash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 50% at 50% 0%, oklch(0.9 0.05 280 / 0.5), transparent 75%);
+    -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
+    mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
+  }
+}
+@media (min-width: 901px) {
+  .hero-flat-wash { display: none; }
+}
+
+/* ---------- Equalizer bars ---------- */
+.eq-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: eq-pulse 1.1s ease-in-out infinite;
+  transform-origin: bottom;
+}
+.eq-bar:nth-child(1) { height: 6px; animation-delay: 0ms; }
+.eq-bar:nth-child(2) { height: 12px; animation-delay: 180ms; }
+.eq-bar:nth-child(3) { height: 8px; animation-delay: 360ms; }
+
+@keyframes eq-pulse {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1.4); }
+}
+
+/* ---------- Hero content entrance ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fade-up 0.7s ease both;
+}
+
+/* ---------- Reduced motion: kill ambient/looping animation ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-blob-1, .hero-blob-2, .hero-blob-3, .eq-bar, .fade-up {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Nav link row: scroll instead of wrap ---------- */
+.nav-links {
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar {
+  display: none;
+}
