@@ -77,6 +77,9 @@ export default function DeskHome() {
 
   const deskRef = useRef<HTMLDivElement>(null);
   const procRef = useRef<HTMLParagraphElement>(null);
+  const lapRef = useRef<HTMLButtonElement>(null);
+  const lapScreenRef = useRef<HTMLSpanElement>(null);
+  const hiRef = useRef<() => void>(() => {});
   const timers = useRef<{ bubble?: number; peek?: number; type?: number; misc?: number }>({});
   const zTop = useRef(10);
 
@@ -92,7 +95,31 @@ export default function DeskHome() {
     return () => window.clearInterval(id);
   }, []);
 
-  // The process paragraph writes itself in once, the first time it scrolls into view.
+  // The laptop screen is drawn in the sticker's own 468px space, then scaled to the laptop's real width.
+  useEffect(() => {
+    const btn = lapRef.current;
+    const scr = lapScreenRef.current;
+    if (!btn || !scr) return;
+    const fit = () => scr.style.setProperty("--k", String(btn.offsetWidth / 468));
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(btn);
+    return () => ro.disconnect();
+  }, []);
+
+  // "About Me" in the header says hi through the story dialogue.
+  useEffect(() => {
+    const onHi = () => hiRef.current();
+    window.addEventListener("yaya:hi", onHi);
+    const t = window.location.hash === "#hi" ? window.setTimeout(onHi, 300) : undefined;
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("yaya:hi", onHi);
+    };
+  }, []);
+
+  // The about paragraph writes itself in once, the first time it scrolls into view.
   useEffect(() => {
     const el = procRef.current;
     if (!el) return;
@@ -152,6 +179,9 @@ export default function DeskHome() {
       });
     }, 24);
   };
+  useEffect(() => {
+    hiRef.current = () => typeLine(0);
+  });
   const closeDlg = () => {
     window.clearInterval(timers.current.type);
     setDlg((d) => ({ ...d, open: false }));
@@ -292,9 +322,10 @@ export default function DeskHome() {
               <span className="dk-hint" style={{ left: "10%", top: "-12%" }}>{c.hintNote}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} onClick={() => setLaptopOpen(true)} aria-label="Open Yaya's laptop to see her folders">
+            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => setLaptopOpen(true)} aria-label="Open Yaya's laptop to see her folders">
               <Duo name="laptop" />
-              <span className="dk-screen" aria-hidden="true">
+              <span className="dk-lapspace" ref={lapScreenRef} aria-hidden="true">
+              <span className="dk-screen">
                 {screen === "design" ? (
                   <span key="design" className="dk-scr dk-scr-design">
                     <span style={{ left: "8%", top: "12%", width: "46%", height: "10%", background: "#1a1a1a" }} />
@@ -315,6 +346,7 @@ export default function DeskHome() {
                     <span>1. say why you ask<b className="dk-blink" /></span>
                   </span>
                 )}
+              </span>
               </span>
               <span className="dk-hint" style={{ left: "8%", top: "26%", rotate: "-16.4deg" }}>{c.hintLaptop}</span>
             </button>
@@ -372,7 +404,6 @@ export default function DeskHome() {
       </section>
 
       <section className="dk-process">
-        <h2>{c.procHead}</h2>
         <p ref={procRef} className={written ? "dk-write" : "dk-pending"}>
           {c.paragraph.map(([text, blue], si) => (
             <span key={`${lang}-${si}`} className={blue ? "dk-blue" : undefined}>
@@ -387,6 +418,37 @@ export default function DeskHome() {
             </span>
           ))}
         </p>
+        <div className="dk-about">
+          <div>
+            <h2 className="dk-label">{c.bio.steps}</h2>
+            <div className="dk-steps">
+              {c.bio.stepList.map((st) => (
+                <div key={st.n} className="dk-step">
+                  <p className="dk-step-n">{st.n}</p>
+                  <h3>{st.title}</h3>
+                  <p>{st.body}</p>
+                </div>
+              ))}
+            </div>
+            <h2 className="dk-label dk-label-gap">{c.bio.skills}</h2>
+            {c.bio.skillList.map((sk) => (
+              <div key={sk.k} className="dk-row">
+                <p className="dk-meta">{sk.k}</p>
+                <p className="dk-skill">{sk.v}</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <h2 className="dk-label">{c.bio.exp}</h2>
+            {c.bio.expList.map((ex) => (
+              <div key={ex.when} className="dk-row">
+                <p className="dk-meta">{ex.when}</p>
+                <h3>{ex.role}</h3>
+                <p>{ex.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
         <div className="dk-cta">
           <p className="dk-pill">{c.pill}</p>
           <Link href="/contact/" className="dk-btn">{c.cta} <span aria-hidden="true">→</span></Link>

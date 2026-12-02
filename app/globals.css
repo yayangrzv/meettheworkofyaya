@@ -64,9 +64,9 @@
   --color-line2: var(--line2);
   --color-accent: var(--accent);
   --color-panel: var(--panel);
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
-  --font-hand: var(--font-caveat), cursive;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --font-sans: var(--font-instrument), Georgia, serif;
+  --font-hand: var(--font-reenie), cursive;
+  --font-mono: var(--font-instrument), Georgia, serif;
 }
 
 * {
@@ -391,8 +391,6 @@ button:focus-visible,
 .dk-hero {
   position: relative;
   overflow: hidden;
-  border: 1px dashed var(--dk-line);
-  border-radius: 8px;
   padding: 32px clamp(16px, 4vw, 56px) 57px;
 }
 
@@ -480,18 +478,18 @@ button:focus-visible,
 @keyframes dk-sip { 40% { transform: rotate(-10deg) translateY(-8px); } }
 
 /* laptop screen overlay, matched to the screen inside the laptop sticker */
+/* the screen is mapped onto the 4 corners of the laptop sticker's screen (468x433 sticker space) */
+.dk-lapspace {
+  position: absolute; left: 0; top: 0; width: 468px; height: 433px;
+  transform-origin: 0 0; scale: var(--k, 1); pointer-events: none;
+}
 .dk-screen {
-  position: absolute;
-  left: 41.7%;
-  top: 31.5%;
-  width: 60.7%;
-  height: 31%;
-  translate: -50% -50%;
-  rotate: -18.2deg;
-  border-radius: 6px;
+  position: absolute; left: 0; top: 0; width: 310px; height: 154px;
+  transform-origin: 0 0;
+  transform: matrix3d(0.958697, -0.291827, 0, 6.97413e-6, 0.258899, 0.961016, 0, -1.28462e-5, 0, 0, 1, 0, 25.5, 106, 0, 1);
+  border-radius: 4px;
   overflow: hidden;
   background: #2b2a29;
-  pointer-events: none;
 }
 .dk-scr { position: absolute; animation: dk-fade 0.5s ease-out; }
 @keyframes dk-fade { from { opacity: 0; } }
@@ -502,8 +500,8 @@ button:focus-visible,
 .dk-cur { display: flex; align-items: flex-start; animation: dk-cur 6s ease-in-out infinite; }
 .dk-cur em { margin-top: 7px; padding: 1px 3px; border-radius: 3px; background: #e94b8a; color: #fff; font-style: normal; font-size: 8px; }
 @keyframes dk-cur { 0%, 100% { left: 58%; top: 62%; } 30% { left: 30%; top: 38%; } 55% { left: 70%; top: 30%; } 80% { left: 44%; top: 70%; } }
-.dk-scr-docs { inset: 14% 10%; display: flex; flex-direction: column; gap: 6%; color: #f1efea; font-size: clamp(7px, 0.75vw, 11px); text-align: left; }
-.dk-scr-docs strong { font-family: var(--font-instrument), serif; font-weight: 400; font-size: clamp(10px, 1.2vw, 17px); }
+.dk-scr-docs { inset: 14% 10%; display: flex; flex-direction: column; gap: 6%; color: #f1efea; font-size: 11px; text-align: left; }
+.dk-scr-docs strong { font-family: var(--font-instrument), serif; font-weight: 400; font-size: 17px; }
 .dk-scr-docs i { display: block; height: 4px; background: #5a5856; }
 .dk-blink { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: middle; background: currentColor; animation: dk-blink 1s steps(1) infinite; }
 @keyframes dk-blink { 50% { opacity: 0; } }
@@ -626,16 +624,33 @@ button:focus-visible,
   border: 1px dashed var(--dk-line);
   border-radius: 8px;
 }
-.dk-process h2 {
-  margin: 0 0 24px;
-  font-family: var(--font-instrument), serif; font-style: italic; font-weight: 400;
-  font-size: 24px; line-height: 32px; color: var(--dk-muted);
-}
 .dk-process > p {
   margin: 0;
   font-family: var(--font-reenie), cursive;
-  font-size: clamp(32px, 3.4vw, 48px);
-  line-height: 1.6;
+  font-size: clamp(28px, 2.9vw, 40px);
+  line-height: 1.5;
+}
+/* about: how I work, skills, experience */
+.dk-about {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px clamp(24px, 4vw, 56px); margin-top: 32px;
+  font-family: var(--font-instrument), serif;
+}
+.dk-about h2, .dk-about h3, .dk-about p { margin: 0; font-weight: 400; }
+.dk-label { margin-bottom: 10px !important; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; line-height: 22px; color: var(--dk-muted); }
+.dk-label-gap { margin-top: 28px !important; }
+.dk-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.dk-step { border: 1px dashed var(--dk-line); border-radius: 8px; padding: 14px 16px; background: var(--dk-paper); }
+.dk-step-n { font-size: 17px; line-height: 22px; color: var(--dk-blue); }
+.dk-about h3 { margin: 4px 0 !important; font-size: 26px; line-height: 32px; color: var(--dk-ink); }
+.dk-step p:last-child, .dk-row > p:last-child:not(.dk-skill) { font-size: 19px; line-height: 27px; color: var(--dk-muted); }
+.dk-row { border-top: 1px dashed var(--dk-line); padding: 14px 0; }
+.dk-meta { margin-bottom: 2px !important; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--dk-muted); }
+.dk-skill { font-size: 21px; line-height: 29px; color: var(--dk-ink); }
+@media (max-width: 760px) {
+  .dk-about { grid-template-columns: minmax(0, 1fr); }
+  .dk-bubble { left: 50%; top: 4%; translate: -50% 0; white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; font-size: 22px; border-radius: 18px; }
+  .dk-notepad { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; rotate: 0deg; z-index: 200; }
 }
 .dk-blue { color: var(--dk-blue); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .dk-pending .dk-l { opacity: 0; }
@@ -728,12 +743,14 @@ button:focus-visible,
 }
 .dk-brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
 .dk-brand img { display: block; width: 40px; height: 40px; }
-.dk-brand span, .dk-navlink, .dk-navbtn { font-family: var(--font-reenie), cursive; font-size: 24px; line-height: 32px; }
-.dk-nav { display: flex; align-items: center; gap: 8px; }
+.dk-brand span { font-family: var(--font-reenie), cursive; font-size: 24px; line-height: 32px; }
+.dk-navlink, .dk-navbtn { font-family: var(--font-reenie), cursive; font-size: 26px; line-height: 1; }
+.dk-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: clamp(12px, 2.4vw, 32px); }
 .dk-navlink {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
-  color: inherit; text-decoration: none; border-bottom: 1.5px dashed var(--dk-line);
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px;
+  border: 0; background: transparent; cursor: pointer; color: inherit; text-decoration: none;
 }
+.dk-navlink img { display: block; width: 30px; height: 30px; }
 .dk-navbtn {
   display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 8px;
   border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 22px;

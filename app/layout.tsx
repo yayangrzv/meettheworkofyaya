@@ -1,23 +1,9 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk, Caveat, Reenie_Beanie, Instrument_Serif } from "next/font/google";
+import { Reenie_Beanie, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { LangProvider } from "@/lib/lang-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import SiteHeader from "@/components/SiteHeader";
-
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  display: "swap",
-});
 
 const reenie = Reenie_Beanie({
   variable: "--font-reenie",
@@ -61,7 +47,7 @@ const themeInitScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${caveat.variable} ${reenie.variable} ${instrument.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${reenie.variable} ${instrument.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

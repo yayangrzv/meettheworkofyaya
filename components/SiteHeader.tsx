@@ -28,8 +28,23 @@ export default function SiteHeader() {
 
       <nav className="dk-nav" aria-label="Primary">
         <Link href="/works/" className="dk-navlink">
+          <svg width="30" height="25" viewBox="0 0 80 67" aria-hidden="true">
+            <path d="M3 9a5 5 0 0 1 5-5h20l6 6h38a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#3d9cec" />
+            <rect x="3" y="20" width="74" height="44" rx="5" fill="#5bb8f8" />
+          </svg>
           {c.works}
         </Link>
+        {onHome ? (
+          <button type="button" className="dk-navlink" onClick={() => window.dispatchEvent(new Event("yaya:hi"))}>
+            <img src="/images/desk/avatar_sticker.webp" alt="" width={30} height={30} />
+            {c.about}
+          </button>
+        ) : (
+          <Link href="/#hi" className="dk-navlink">
+            <img src="/images/desk/avatar_sticker.webp" alt="" width={30} height={30} />
+            {c.about}
+          </Link>
+        )}
         {!onHome && (
           <button
             type="button"

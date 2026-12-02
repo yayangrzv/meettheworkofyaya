@@ -4,8 +4,16 @@ import type { Lang } from "./types";
 export type DeskCopy = {
   title: string;
   works: string;
+  about: string;
   langLabel: string;
-  procHead: string;
+  bio: {
+    steps: string;
+    exp: string;
+    skills: string;
+    stepList: { n: string; title: string; body: string }[];
+    expList: { when: string; role: string; desc: string }[];
+    skillList: { k: string; v: string }[];
+  };
   paragraph: [string, boolean][];
   pill: string;
   cta: string;
@@ -40,16 +48,88 @@ export type DeskCopy = {
 export const deskCopy: Record<Lang, DeskCopy> = {
   en: {
     title: "Meet the work of Yaya",
-    works: "selected works",
+    works: "Selected Works",
+    about: "About Me",
     langLabel: "Ganti ke Bahasa Indonesia",
-    procHead: "A glimpse into my design process:",
     paragraph: [
-      ["I design by ", false],
-      ["understanding the problem, exploring openly, and refining details with intention.", true],
-      [" I tinker visuals, build layouts with rhythm, and add a touch of personality so ", false],
-      ["the work feels human.", true],
-      [" My process is a blend of curiosity, structure, and collaboration.", false],
+      ["Hi, I'm Yaya, a UI/UX designer with ", false],
+      ["4+ years of experience", true],
+      [" designing digital products, dashboards, and operational systems, including ", false],
+      ["government-facing services and transportation platforms.", true],
+      [" I turn stakeholder requirements and product needs into ", false],
+      ["structured interfaces and clear documentation", true],
+      [" for cross-functional teams. Beyond that, I play with visual design, branding, and independent creative work, and lately ", false],
+      ["content and editorial strategy", true],
+      [" too.", false],
     ],
+    bio: {
+      "steps": "how I work",
+      "exp": "experience",
+      "skills": "skills & tools",
+      "stepList": [
+        {
+          "n": "01",
+          "title": "Understand",
+          "body": "Sit with the people who know the process best."
+        },
+        {
+          "n": "02",
+          "title": "Explore",
+          "body": "Lo-fi first, many directions, no styling yet."
+        },
+        {
+          "n": "03",
+          "title": "Refine",
+          "body": "Details, rhythm, and states tested one by one."
+        },
+        {
+          "n": "04",
+          "title": "Document",
+          "body": "Component library, spacing rules, handoff notes."
+        }
+      ],
+      "expList": [
+        {
+          "when": "Sep 2021 - now · Remote",
+          "role": "Creative Designer, Freelance",
+          "desc": "Digital products, brand identities, and institutional collateral for clients across industries. Since April 2026 also content and editorial strategy, turning complex information into concise narratives."
+        },
+        {
+          "when": "Nov 2022 - Oct 2026 · Jakarta",
+          "role": "UI/UX Designer",
+          "desc": "PT. Virtue Digital Indonesia: sole designer for government-facing services, transportation dashboards and mobile modules, brand identity systems, reusable UI libraries, and handoff documentation."
+        },
+        {
+          "when": "Jul 2021 - Oct 2022 · Jakarta",
+          "role": "UI/UX Designer",
+          "desc": "PT. Media Baru Internasional: established the design function as lead designer, improved product interfaces with accessible practices, and built design documentation."
+        },
+        {
+          "when": "Feb 2021 - Dec 2021 · Surabaya",
+          "role": "UI/UX Designer",
+          "desc": "Apple Developer Academy, UC: 6 mobile apps delivered end-to-end, 2 curated teams with Agile and Scrum, usability testing with 10+ users, Employability SIG leader."
+        },
+        {
+          "when": "2016 - 2020",
+          "role": "Bachelor of Applied Computer",
+          "desc": "D4 Game Technology, Politeknik Elektronika Negeri Surabaya (PENS)."
+        }
+      ],
+      "skillList": [
+        {
+          "k": "Design & UX",
+          "v": "UI Design · Interaction Design · UX Research · Prototyping · UI Libraries · Usability Testing"
+        },
+        {
+          "k": "Visual & Brand",
+          "v": "Visual Design · Brand Identity · Graphic Design · Editorial Design"
+        },
+        {
+          "k": "Tools & Technology",
+          "v": "Figma · Web Development Fundamentals · AI Assisted Prototyping & Deployment · Canva"
+        }
+      ]
+    },
     pill: "*I'm available for collaborations",
     cta: "GO TO PROPOSAL",
     footer: "© 2025 yayang rahmadina ・ crafted with 🖤 by my weird 🧠",
@@ -85,16 +165,87 @@ export const deskCopy: Record<Lang, DeskCopy> = {
   },
   id: {
     title: "Intip karya-karya Yaya",
-    works: "karya pilihan",
+    works: "Karya Pilihan",
+    about: "Tentang Aku",
     langLabel: "Switch to English",
-    procHead: "Sekilas tentang proses desainku:",
     paragraph: [
-      ["Aku mendesain dengan ", false],
-      ["memahami masalahnya, bereksplorasi dengan terbuka, dan menyempurnakan detail dengan sengaja.", true],
-      [" Aku ngulik visual, menyusun layout yang berirama, dan menambahkan sedikit kepribadian supaya ", false],
-      ["karyanya terasa manusiawi.", true],
-      [" Prosesku adalah perpaduan rasa penasaran, struktur, dan kolaborasi.", false],
+      ["Halo, aku Yaya, UI/UX designer dengan ", false],
+      ["4+ tahun pengalaman", true],
+      [" mendesain produk digital, dashboard, dan sistem operasional, termasuk ", false],
+      ["layanan pemerintah dan platform transportasi.", true],
+      [" Aku terbiasa mengubah kebutuhan stakeholder dan produk jadi ", false],
+      ["desain antarmuka yang terstruktur dan dokumentasi yang rapi", true],
+      [" untuk tim lintas fungsi. Di luar itu, aku juga main di visual design, branding, dan karya kreatif independen, belakangan ini juga ", false],
+      ["strategi konten dan editorial.", true],
     ],
+    bio: {
+      "steps": "cara aku bekerja",
+      "exp": "pengalaman",
+      "skills": "keahlian & tools",
+      "stepList": [
+        {
+          "n": "01",
+          "title": "Pahami",
+          "body": "Duduk bareng orang yang paling paham prosesnya."
+        },
+        {
+          "n": "02",
+          "title": "Eksplorasi",
+          "body": "Lo-fi dulu, banyak arah, tanpa styling."
+        },
+        {
+          "n": "03",
+          "title": "Rapikan",
+          "body": "Detail, ritme, dan state diuji satu per satu."
+        },
+        {
+          "n": "04",
+          "title": "Dokumentasikan",
+          "body": "Component library, aturan spacing, catatan handoff."
+        }
+      ],
+      "expList": [
+        {
+          "when": "Sep 2021 - sekarang · Remote",
+          "role": "Creative Designer, Freelance",
+          "desc": "Produk digital, identitas brand, dan materi institusi untuk klien lintas industri. Sejak April 2026 juga strategi konten dan editorial, mengubah informasi kompleks jadi narasi yang ringkas."
+        },
+        {
+          "when": "Nov 2022 - Okt 2026 · Jakarta",
+          "role": "UI/UX Designer",
+          "desc": "PT. Virtue Digital Indonesia: satu-satunya desainer untuk layanan pemerintah, dashboard dan modul mobile transportasi, sistem identitas brand, UI library, dan dokumentasi handoff."
+        },
+        {
+          "when": "Jul 2021 - Okt 2022 · Jakarta",
+          "role": "UI/UX Designer",
+          "desc": "PT. Media Baru Internasional: membangun fungsi desain sebagai lead designer, menyempurnakan antarmuka produk dengan praktik aksesibel, dan menyusun dokumentasi desain."
+        },
+        {
+          "when": "Feb 2021 - Des 2021 · Surabaya",
+          "role": "UI/UX Designer",
+          "desc": "Apple Developer Academy, UC: 6 aplikasi mobile end-to-end, 2 tim terkurasi dengan Agile dan Scrum, usability testing dengan 10+ pengguna, Leader Employability SIG."
+        },
+        {
+          "when": "2016 - 2020",
+          "role": "Sarjana Terapan Komputer",
+          "desc": "D4 Teknologi Game, Politeknik Elektronika Negeri Surabaya (PENS)."
+        }
+      ],
+      "skillList": [
+        {
+          "k": "Desain & UX",
+          "v": "UI Design · Interaction Design · UX Research · Prototyping · UI Libraries · Usability Testing"
+        },
+        {
+          "k": "Visual & brand",
+          "v": "Visual Design · Brand Identity · Graphic Design · Editorial Design"
+        },
+        {
+          "k": "Tools & teknologi",
+          "v": "Figma · Web Development Fundamentals · AI Assisted Prototyping & Deployment · Canva"
+        }
+      ]
+    },
     pill: "*Aku terbuka untuk kolaborasi",
     cta: "LIHAT PROPOSAL",
     footer: "© 2025 yayang rahmadina ・ dibuat dengan 🖤 oleh otakku yang aneh 🧠",
