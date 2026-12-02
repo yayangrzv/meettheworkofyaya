@@ -261,7 +261,7 @@ export default function DeskHome() {
 
         <div className="dk-deskwrap">
           <div className="dk-desk" ref={deskRef}>
-            <div className="dk-surface" aria-hidden="true" />
+            <img className="dk-desk-img" src={`${IMG}/desk.webp`} alt="" draggable={false} />
             <div className="dk-glow" aria-hidden="true">
               <span className="dk-glow-lamp" />
               <span className="dk-glow-screen" />
