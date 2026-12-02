@@ -1,21 +1,5 @@
-import Hero from "@/components/Hero";
-import Stats from "@/components/Stats";
-import Works from "@/components/Works";
-import About from "@/components/About";
-import Explorations from "@/components/Explorations";
-import Writing from "@/components/Writing";
-import Contact from "@/components/Contact";
+import DeskHome from "@/components/desk/DeskHome";
 
 export default function Home() {
-  return (
-    <main>
-      <Hero />
-      <Stats />
-      <Works />
-      <About />
-      <Explorations />
-      <Writing />
-      <Contact />
-    </main>
-  );
+  return <DeskHome />;
 }

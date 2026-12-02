@@ -1,0 +1,450 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element -- static export with unoptimized images; plain <img> keeps the layered stickers simple */
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLang } from "@/lib/lang-context";
+import { useTheme } from "@/lib/theme-context";
+import { deskCopy } from "@/lib/desk-copy";
+
+const IMG = "/images/desk";
+
+type Note = { id: number; text: string; from: string; color: string; x: number; y: number; rot: number; z: number };
+type Drag = { id: number; dx: number; dy: number } | null;
+
+const FOLDERS: { label: string; href?: string; papers?: boolean }[] = [
+  { label: "Selected Works", href: "/works/", papers: true },
+  { label: "About Me", href: "/about/" },
+  { label: "Contact", href: "/contact/" },
+  { label: "Explorations", href: "/explorations/" },
+  { label: "Writing", href: "/writing/" },
+  { label: "Floaties.zip" },
+];
+
+const NOTE_COLORS = ["#fffdf7", "#f3ecd6", "#e6ecfb", "#f1efe9"];
+const FLOATIES = ["✨", "💖", "🎨", "📸", "🌼", "🪴", "☕", "✎"];
+
+/** A pair of stickers: the warm one shows with the lamp on, the mono one with it off. */
+function Duo({ name, flip }: { name: string; flip?: boolean }) {
+  return (
+    <span className={`dk-duo${flip ? " dk-flip" : ""}`}>
+      <img className="dk-w" src={`${IMG}/${name}_warm.webp`} alt="" draggable={false} />
+      <img className="dk-m" src={`${IMG}/${name}_mono.webp`} alt="" draggable={false} />
+    </span>
+  );
+}
+
+function FolderIcon({ papers }: { papers?: boolean }) {
+  return (
+    <svg width="72" height="60" viewBox="0 0 80 67" aria-hidden="true">
+      <path d="M3 9a5 5 0 0 1 5-5h20l6 6h38a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#3d9cec" />
+      {papers && (
+        <>
+          <rect x="11" y="9" width="58" height="26" rx="2" fill="#fff" stroke="#cfd8e3" />
+          <rect x="16" y="14" width="30" height="2" fill="#9fb3c8" />
+          <rect x="16" y="19" width="42" height="2" fill="#c9d4e0" />
+        </>
+      )}
+      <rect x="3" y="20" width="74" height="44" rx="5" fill="#5bb8f8" />
+      <rect x="3" y="20" width="74" height="2" fill="#86ccfb" />
+    </svg>
+  );
+}
+
+export default function DeskHome() {
+  const { lang } = useLang();
+  const { theme, toggleTheme } = useTheme();
+  const router = useRouter();
+  const c = deskCopy[lang];
+  const lampOn = theme === "light";
+
+  const [bubble, setBubble] = useState("");
+  const [laptopOpen, setLaptopOpen] = useState(false);
+  const [stripOpen, setStripOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteText, setNoteText] = useState("");
+  const [noteFrom, setNoteFrom] = useState("");
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [drag, setDrag] = useState<Drag>(null);
+  const [sip, setSip] = useState(false);
+  const [watering, setWatering] = useState(false);
+  const [screen, setScreen] = useState<"design" | "docs">("design");
+  const [floaties, setFloaties] = useState<{ e: string; left: number; delay: number; size: number; k: number }[]>([]);
+  const [dlg, setDlg] = useState<{ open: boolean; idx: number; chars: number }>({ open: false, idx: 0, chars: 0 });
+  const [written, setWritten] = useState(false);
+
+  const deskRef = useRef<HTMLDivElement>(null);
+  const procRef = useRef<HTMLParagraphElement>(null);
+  const timers = useRef<{ bubble?: number; peek?: number; type?: number; misc?: number }>({});
+  const zTop = useRef(10);
+
+  const say = useCallback((text: string, ms = 2400) => {
+    window.clearTimeout(timers.current.bubble);
+    setBubble(text);
+    timers.current.bubble = window.setTimeout(() => setBubble(""), ms);
+  }, []);
+
+  // Laptop screen gently alternates between a design file and a doc.
+  useEffect(() => {
+    const id = window.setInterval(() => setScreen((s) => (s === "design" ? "docs" : "design")), 4200);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // The process paragraph writes itself in once, the first time it scrolls into view.
+  useEffect(() => {
+    const el = procRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setWritten(true); // eslint-disable-line react-hooks/set-state-in-effect
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setWritten(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const t = timers.current;
+    return () => {
+      window.clearTimeout(t.bubble);
+      window.clearTimeout(t.peek);
+      window.clearTimeout(t.misc);
+      window.clearInterval(t.type);
+    };
+  }, []);
+
+  // Close popups with Escape.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setLaptopOpen(false);
+      setStripOpen(false);
+      setNoteOpen(false);
+      window.clearInterval(timers.current.type);
+      setDlg((d) => ({ ...d, open: false }));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /* ---------- dialogue ---------- */
+  const typeLine = (idx: number) => {
+    window.clearInterval(timers.current.type);
+    window.clearTimeout(timers.current.peek);
+    setBubble("");
+    setDlg({ open: true, idx, chars: 0 });
+    const len = c.dialogue[idx].length;
+    timers.current.type = window.setInterval(() => {
+      setDlg((d) => {
+        const chars = Math.min(len, d.chars + 2);
+        if (chars >= len) window.clearInterval(timers.current.type);
+        return { ...d, chars };
+      });
+    }, 24);
+  };
+  const closeDlg = () => {
+    window.clearInterval(timers.current.type);
+    setDlg((d) => ({ ...d, open: false }));
+  };
+  const line = c.dialogue[dlg.idx] ?? "";
+  const lineDone = dlg.chars >= line.length;
+  const lastLine = dlg.idx === c.dialogue.length - 1;
+  const advance = () => {
+    if (!lineDone) {
+      window.clearInterval(timers.current.type);
+      setDlg((d) => ({ ...d, chars: line.length }));
+    } else if (!lastLine) {
+      typeLine(dlg.idx + 1);
+    }
+  };
+
+  /* ---------- desk objects ---------- */
+  const toggleLamp = () => {
+    toggleTheme();
+    say(lampOn ? c.lampSayOff : c.lampSayOn, 2000);
+  };
+  const tapCoffee = () => {
+    setSip(true);
+    say(c.coffee[Math.floor(Math.random() * c.coffee.length)], 2200);
+    window.setTimeout(() => setSip(false), 750);
+  };
+  const waterPlant = () => {
+    setWatering(true);
+    say(c.plant, 2200);
+    window.setTimeout(() => setWatering(false), 1000);
+  };
+  const unzip = () => {
+    setFloaties(
+      Array.from({ length: 22 }, (_, i) => ({
+        e: FLOATIES[i % FLOATIES.length],
+        left: Math.round(Math.random() * 96),
+        delay: Math.random() * 1.2,
+        size: 26 + Math.round(Math.random() * 26),
+        k: Date.now() + i,
+      }))
+    );
+    window.clearTimeout(timers.current.misc);
+    timers.current.misc = window.setTimeout(() => setFloaties([]), 4800);
+  };
+  const onPeek = () => {
+    window.clearTimeout(timers.current.peek);
+    timers.current.peek = window.setTimeout(() => {
+      if (!dlg.open) say(c.peek, 2600);
+    }, 1600);
+  };
+  const onUnpeek = () => window.clearTimeout(timers.current.peek);
+
+  /* ---------- sticky notes ---------- */
+  const stickNote = () => {
+    const text = noteText.trim();
+    if (!text) {
+      say(c.writeFirst, 1800);
+      return;
+    }
+    zTop.current += 1;
+    setNotes((n) =>
+      n.concat({
+        id: Date.now(),
+        text,
+        from: noteFrom.trim() || c.fromPh,
+        color: NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)],
+        x: 80 + Math.random() * 12,
+        y: 66 + Math.random() * 20,
+        rot: Math.round(Math.random() * 30 - 15),
+        z: zTop.current,
+      })
+    );
+    setNoteText("");
+    setNoteOpen(false);
+    say(c.noteThanks[Math.floor(Math.random() * c.noteThanks.length)]);
+  };
+  const deskPoint = (e: React.PointerEvent) => {
+    const r = deskRef.current?.getBoundingClientRect();
+    if (!r) return { x: 0, y: 0 };
+    return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
+  };
+  const grabNote = (note: Note) => (e: React.PointerEvent) => {
+    e.preventDefault();
+    const p = deskPoint(e);
+    zTop.current += 1;
+    setNotes((n) => n.map((q) => (q.id === note.id ? { ...q, z: zTop.current } : q)));
+    setDrag({ id: note.id, dx: p.x - note.x, dy: p.y - note.y });
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (!drag) return;
+    const p = deskPoint(e);
+    setNotes((n) =>
+      n.map((q) =>
+        q.id === drag.id
+          ? { ...q, x: Math.min(96, Math.max(4, p.x - drag.dx)), y: Math.min(94, Math.max(6, p.y - drag.dy)) }
+          : q
+      )
+    );
+  };
+
+  const segStarts = c.paragraph.map((_, i) => c.paragraph.slice(0, i).reduce((sum, [t]) => sum + Array.from(t).length, 0));
+
+  return (
+    <main className="dk-page" onPointerMove={onMove} onPointerUp={() => setDrag(null)}>
+      <section className="dk-hero">
+        <h1 className="dk-title">{c.title}</h1>
+
+        <div className="dk-deskwrap">
+          <div className="dk-desk" ref={deskRef}>
+            <div className="dk-surface" aria-hidden="true" />
+            <div className="dk-glow" aria-hidden="true">
+              <span className="dk-glow-lamp" />
+              <span className="dk-glow-screen" />
+            </div>
+
+            <button type="button" className="dk-obj" style={{ left: "3.56%", top: "4.92%", width: "27.63%", zIndex: 4 }} onClick={toggleLamp} aria-label={lampOn ? "Turn the desk lamp off" : "Turn the desk lamp on"} aria-pressed={lampOn}>
+              <Duo name="lamp" flip />
+              <span className="dk-hint" style={{ left: "4%", top: "2%", rotate: "-6deg" }}>{lampOn ? c.lampOn : c.lampOff}</span>
+            </button>
+
+            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in" }} onClick={() => setStripOpen(true)} aria-label="Look closer at the photobooth strip">
+              <Duo name="frame" />
+            </button>
+
+            <button type="button" className="dk-obj dk-sway" style={{ left: "77.97%", top: "4.92%", width: "18.22%", zIndex: 4 }} onClick={waterPlant} aria-label="Water the plant">
+              <Duo name="plant" />
+              {watering && <span className="dk-drops" aria-hidden="true">💧</span>}
+            </button>
+
+            <button type="button" className="dk-obj" style={{ left: "73.47%", top: "39.89%", width: "9.66%" }} onClick={tapCoffee} aria-label="Yaya's iced latte">
+              <span className={sip ? "dk-sip" : undefined} style={{ display: "block" }}>
+                <Duo name="coffee" />
+              </span>
+            </button>
+
+            <button type="button" className="dk-obj" style={{ left: "12.8%", top: "55.7%", width: "16.27%", transformOrigin: "0 0", rotate: "-8deg" }} onClick={() => setNoteOpen((v) => !v)} aria-label="Write Yaya a sticky note">
+              <Duo name="sticky" />
+              <span className="dk-hint" style={{ left: "10%", top: "-12%" }}>{c.hintNote}</span>
+            </button>
+
+            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} onClick={() => setLaptopOpen(true)} aria-label="Open Yaya's laptop to see her folders">
+              <Duo name="laptop" />
+              <span className="dk-screen" aria-hidden="true">
+                {screen === "design" ? (
+                  <span key="design" className="dk-scr dk-scr-design">
+                    <span style={{ left: "8%", top: "12%", width: "46%", height: "10%", background: "#1a1a1a" }} />
+                    <span style={{ left: "8%", top: "30%", width: "66%", height: "6%", background: "#d2d2d2" }} />
+                    <span className="dk-sel" style={{ left: "8%", top: "50%", height: "18%" }} />
+                    <span style={{ right: "8%", top: "44%", width: "32%", height: "46%", background: "#e4e4e4", borderRadius: 4 }} />
+                    <span className="dk-cur">
+                      <svg width="10" height="10" viewBox="0 0 12 12"><path d="M1 1l9 4-4 1.2L4.6 10z" fill="#e94b8a" stroke="#fff" strokeWidth=".8" /></svg>
+                      <em>Yaya</em>
+                    </span>
+                  </span>
+                ) : (
+                  <span key="docs" className="dk-scr dk-scr-docs">
+                    <strong>How to make a form not scary</strong>
+                    <i style={{ width: "92%" }} />
+                    <i style={{ width: "80%" }} />
+                    <i style={{ width: "86%" }} />
+                    <span>1. say why you ask<b className="dk-blink" /></span>
+                  </span>
+                )}
+              </span>
+              <span className="dk-hint" style={{ left: "8%", top: "26%", rotate: "-16.4deg" }}>{c.hintLaptop}</span>
+            </button>
+
+            {notes.map((n) => (
+              <span key={n.id} className="dk-note" onPointerDown={grabNote(n)} style={{ left: `${n.x}%`, top: `${n.y}%`, zIndex: n.z, rotate: `${n.rot}deg`, background: n.color }}>
+                {n.text}
+                <small>{c.from} {n.from}</small>
+              </span>
+            ))}
+          </div>
+
+          <img className="dk-me" src={`${IMG}/backview.webp`} alt="Yaya from behind, sitting at her desk" draggable={false} />
+          <button type="button" className="dk-me-hit" onClick={() => typeLine(0)} onPointerEnter={onPeek} onPointerLeave={onUnpeek} aria-label="Say hi to Yaya" />
+
+          {bubble && <p className="dk-bubble" role="status">{bubble}</p>}
+
+          {noteOpen && (
+            <div className="dk-notepad">
+              <button type="button" className="dk-x" onClick={() => setNoteOpen(false)} aria-label="Close the note">×</button>
+              <label>
+                {c.noteTitle}
+                <input value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={60} placeholder={c.notePh} />
+              </label>
+              <label className="dk-from">
+                {c.from}
+                <input value={noteFrom} onChange={(e) => setNoteFrom(e.target.value)} maxLength={20} placeholder={c.fromPh} />
+              </label>
+              <button type="button" className="dk-stick" onClick={stickNote}>{c.stick}</button>
+            </div>
+          )}
+        </div>
+
+        {dlg.open && (
+          <div className="dk-dialog" role="dialog" aria-label="Yaya is talking">
+            <img className="dk-bob" src={`${IMG}/bust.webp`} alt="Yaya" draggable={false} />
+            <div className="dk-dialog-body">
+              <p className="dk-speaker">yayang:</p>
+              <button type="button" className="dk-line" onClick={advance} aria-label={lineDone ? "Continue" : "Show the whole line"}>
+                {line.slice(0, dlg.chars)}
+                {!lineDone && <b className="dk-blink dk-caret" />}
+                {lineDone && !lastLine && <span className="dk-next" aria-hidden="true">▼</span>}
+              </button>
+              {lineDone && lastLine && (
+                <div className="dk-choices">
+                  <button type="button" onClick={() => { closeDlg(); router.push("/works/"); }}>{c.choices[0]}</button>
+                  <button type="button" onClick={() => { closeDlg(); setNoteOpen(true); }}>{c.choices[1]}</button>
+                  <button type="button" onClick={() => { closeDlg(); say(c.bye, 2200); }}>{c.choices[2]}</button>
+                </div>
+              )}
+            </div>
+            <button type="button" className="dk-x dk-dialog-x" onClick={closeDlg} aria-label="Close the conversation">x</button>
+          </div>
+        )}
+      </section>
+
+      <section className="dk-process">
+        <h2>{c.procHead}</h2>
+        <p ref={procRef} className={written ? "dk-write" : "dk-pending"}>
+          {c.paragraph.map(([text, blue], si) => (
+            <span key={`${lang}-${si}`} className={blue ? "dk-blue" : undefined}>
+              {Array.from(text).map((ch, ci) => {
+                const n = segStarts[si] + ci;
+                return (
+                  <span key={n} className="dk-l" style={{ "--n": n } as React.CSSProperties}>
+                    {ch}
+                  </span>
+                );
+              })}
+            </span>
+          ))}
+        </p>
+        <div className="dk-cta">
+          <p className="dk-pill">{c.pill}</p>
+          <Link href="/contact/" className="dk-btn">{c.cta} <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
+      <footer className="dk-footer">{c.footer}</footer>
+
+      {laptopOpen && (
+        <div className="dk-overlay" onClick={() => setLaptopOpen(false)}>
+          <div className="dk-bezel" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Yaya's laptop">
+            <div className="dk-desktop">
+              <div className="dk-menubar">
+                <span>yaya&apos;s laptop 💻</span>
+                <button type="button" onClick={() => setLaptopOpen(false)}>{c.closeLid} ×</button>
+              </div>
+              <p className="dk-desktop-hint">{c.desktopHint}</p>
+              <div className="dk-folders">
+                {FOLDERS.map((f, i) =>
+                  f.href ? (
+                    <Link key={f.label} href={f.href} className="dk-folder">
+                      <FolderIcon papers={f.papers} />
+                      <span>{f.label}</span>
+                      <em>{c.tips[i]}</em>
+                    </Link>
+                  ) : (
+                    <button key={f.label} type="button" className="dk-folder" onClick={unzip}>
+                      <FolderIcon />
+                      <span>{f.label}</span>
+                      <em>{c.tips[i]}</em>
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {stripOpen && (
+        <div className="dk-overlay dk-strip" onClick={() => setStripOpen(false)}>
+          <div className="dk-strip-paper">
+            {[0, 1, 2, 3].map((i) => (
+              <img key={i} src={`${IMG}/booth${i}.webp`} alt="Photobooth frame of Yaya" />
+            ))}
+          </div>
+          <p>
+            {c.stripText}
+            <span>{c.stripMeta}</span>
+          </p>
+        </div>
+      )}
+
+      {floaties.map((f) => (
+        <span key={f.k} className="dk-floaty" style={{ left: `${f.left}%`, animationDelay: `${f.delay}s`, fontSize: f.size }} aria-hidden="true">
+          {f.e}
+        </span>
+      ))}
+    </main>
+  );
+}
