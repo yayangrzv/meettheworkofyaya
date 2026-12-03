@@ -4,6 +4,7 @@ import "./globals.css";
 import { LangProvider } from "@/lib/lang-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import SiteHeader from "@/components/SiteHeader";
+import NavProgress from "@/components/NavProgress";
 
 const reenie = Reenie_Beanie({
   variable: "--font-reenie",
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <LangProvider>
             <div className="ambient-bg" aria-hidden="true" />
+            <NavProgress />
             <SiteHeader />
             <div className="relative z-[1]">{children}</div>
           </LangProvider>

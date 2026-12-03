@@ -449,7 +449,7 @@ button:focus-visible,
   background: transparent;
   cursor: pointer;
   filter: drop-shadow(10px 14px 9px rgba(0, 0, 0, 0.2));
-  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.3s;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.3s, opacity 0.3s;
 }
 .dk-obj:hover { transform: translateY(-5px); filter: drop-shadow(14px 20px 12px rgba(0, 0, 0, 0.22)); }
 
@@ -1133,3 +1133,60 @@ body { background-color: var(--dk-bg); transition: background-color 0.6s; }
   .dk-glass .dk-brand img { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .dk-brand img, .dk-brand span { transition: none; } }
+
+/* desk: show what can be clicked. Hovering one thing glows it and dims the rest;
+   until the visitor touches the desk, a soft glow passes over each clickable thing in turn. */
+:root { --dk-hl: rgba(255, 196, 92, 0.95); }
+[data-theme="dark"] { --dk-hl: rgba(150, 184, 255, 0.95); }
+.dk-me { transition: opacity 0.3s, filter 0.3s; }
+.dk-deskwrap:has(.dk-obj:is(:hover, :focus-visible)) .dk-obj:not(:hover, :focus-visible),
+.dk-deskwrap:has(.dk-obj:is(:hover, :focus-visible)) .dk-me,
+.dk-deskwrap:has(.dk-me-hit:is(:hover, :focus-visible)) .dk-obj {
+  opacity: 0.42;
+  filter: grayscale(0.5) drop-shadow(10px 14px 9px rgba(0, 0, 0, 0.12));
+}
+.dk-obj:is(:hover, :focus-visible) {
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 10px var(--dk-hl)) drop-shadow(14px 20px 12px rgba(0, 0, 0, 0.22));
+}
+.dk-deskwrap:has(.dk-me-hit:is(:hover, :focus-visible)) .dk-me {
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 12px var(--dk-hl));
+}
+@keyframes dk-ping {
+  0%, 84%, 100% { filter: drop-shadow(10px 14px 9px rgba(0, 0, 0, 0.2)); }
+  90% { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 12px var(--dk-hl)) drop-shadow(10px 14px 9px rgba(0, 0, 0, 0.2)); }
+}
+@keyframes dk-ping-me {
+  0%, 84%, 100% { filter: none; }
+  90% { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 12px var(--dk-hl)); }
+}
+.dk-deskwrap:not(.dk-touched) .dk-obj { animation: dk-ping 7s ease-in-out infinite; }
+.dk-deskwrap:not(.dk-touched) .dk-obj:nth-of-type(1) { animation-delay: 1.2s; }
+.dk-deskwrap:not(.dk-touched) .dk-obj:nth-of-type(2) { animation-delay: 1.9s; }
+.dk-deskwrap:not(.dk-touched) .dk-obj:nth-of-type(3) { animation-delay: 2.6s; }
+.dk-deskwrap:not(.dk-touched) .dk-obj:nth-of-type(4) { animation-delay: 3.3s; }
+.dk-deskwrap:not(.dk-touched) .dk-obj:nth-of-type(5) { animation-delay: 4s; }
+.dk-deskwrap:not(.dk-touched) .dk-obj:nth-of-type(6) { animation-delay: 4.7s; }
+.dk-deskwrap:not(.dk-touched) .dk-me { animation: dk-ping-me 7s ease-in-out 5.4s infinite; }
+
+/* page loading indicator */
+.np-bar {
+  position: fixed; left: 0; top: 0; z-index: 400; height: 3px; width: 100%;
+  background: linear-gradient(90deg, transparent, var(--dk-blue) 40%, var(--dk-blue) 60%, transparent);
+  background-size: 50% 100%; background-repeat: no-repeat; animation: np-run 1.1s ease-in-out infinite;
+}
+@keyframes np-run { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+.np-note {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 400; translate: -50% 0;
+  display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 14px;
+  background: var(--dk-paper); color: var(--dk-ink); border: 1.5px dashed var(--dk-line); border-radius: 999px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14); font-family: var(--font-reenie), cursive; font-size: 24px;
+  animation: np-in 0.25s ease-out;
+}
+.np-pencil { display: inline-block; animation: np-scribble 0.6s ease-in-out infinite alternate; }
+@keyframes np-in { from { opacity: 0; translate: -50% 8px; } }
+@keyframes np-scribble { from { rotate: -14deg; translate: -2px 0; } to { rotate: 10deg; translate: 3px 1px; } }
+@media (prefers-reduced-motion: reduce) {
+  .dk-deskwrap .dk-obj, .dk-deskwrap .dk-me { animation: none !important; }
+  .np-bar { animation: none; background: var(--dk-blue); opacity: 0.6; }
+  .np-pencil, .np-note { animation: none; }
+}

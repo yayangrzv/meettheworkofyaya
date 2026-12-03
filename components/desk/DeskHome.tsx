@@ -71,6 +71,7 @@ export default function DeskHome() {
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [noteFrom, setNoteFrom] = useState("");
+  const [touched, setTouched] = useState(false);
   const [padTab, setPadTab] = useState<"write" | "board">("write");
   const [board, setBoard] = useState<BoardNote[]>([]);
   const [boardState, setBoardState] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -363,7 +364,7 @@ export default function DeskHome() {
       <section className="dk-hero">
         <h1 className="dk-title">{c.title}</h1>
 
-        <div className="dk-deskwrap">
+        <div className={`dk-deskwrap${touched ? " dk-touched" : ""}`} onPointerEnter={() => setTouched(true)} onPointerDown={() => setTouched(true)} onFocus={() => setTouched(true)}>
           <div className="dk-desk">
             <img className="dk-desk-img" src={`${IMG}/desk.webp`} alt="" draggable={false} />
             <div className="dk-glow" aria-hidden="true">
