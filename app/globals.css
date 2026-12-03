@@ -688,7 +688,7 @@ button:focus-visible,
 .dk-exp h3 em { font-style: italic; }
 .dk-exp .dk-meta { margin: 4px 0 0 !important; }
 .dk-about .dk-row > p.dk-exp-about { margin-top: 10px; font-size: 19px; line-height: 27px; color: var(--dk-ink); }
-.dk-exp-points { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 26px; color: var(--dk-muted); }
+.dk-exp-points { margin: 10px 0 0; padding-left: 20px; list-style: disc; display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 26px; color: var(--dk-muted); }
 @media (max-width: 760px) {
   .dk-about { grid-template-columns: minmax(0, 1fr); }
   .dk-bubble { top: 4%; font-size: 22px; border-radius: 18px; }
