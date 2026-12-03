@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import About from "@/components/About";
-import Stats from "@/components/Stats";
-import SubpageShell from "@/components/desk/SubpageShell";
+import AboutDesk from "@/components/desk/AboutDesk";
 
 export const metadata: Metadata = { title: "About · Yayang Rahmadina" };
 
 export default function AboutPage() {
-  return (
-    <SubpageShell>
-      <About />
-      <Stats />
-    </SubpageShell>
-  );
+  return <AboutDesk />;
 }
