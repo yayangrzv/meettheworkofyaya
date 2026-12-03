@@ -70,22 +70,22 @@ export const deskCopy: Record<Lang, DeskCopy> = {
         {
           "n": "01",
           "title": "Understand",
-          "body": "Sit with the people who know the process best."
+          "body": "I start by understanding the project, its goals, and the people involved. Getting the context right helps me make better design decisions."
         },
         {
           "n": "02",
           "title": "Explore",
-          "body": "Lo-fi first, many directions, no styling yet."
+          "body": "I explore different visual directions, experiment with layouts, and find an approach that feels right for the project."
         },
         {
           "n": "03",
           "title": "Refine",
-          "body": "Details, rhythm, and states tested one by one."
+          "body": "I pay attention to visual hierarchy, spacing, and small details, making adjustments to create a more cohesive experience."
         },
         {
           "n": "04",
-          "title": "Document",
-          "body": "Component library, spacing rules, handoff notes."
+          "title": "Deliver",
+          "body": "I bring everything together, organize the design files, and prepare the necessary components and notes for handoff."
         }
       ],
       "expList": [
@@ -186,22 +186,22 @@ export const deskCopy: Record<Lang, DeskCopy> = {
         {
           "n": "01",
           "title": "Pahami",
-          "body": "Duduk bareng orang yang paling paham prosesnya."
+          "body": "Aku mulai dengan memahami project, tujuannya, dan orang-orang yang terlibat. Konteks yang tepat membantuku mengambil keputusan desain yang lebih baik."
         },
         {
           "n": "02",
           "title": "Eksplorasi",
-          "body": "Lo-fi dulu, banyak arah, tanpa styling."
+          "body": "Aku menjelajahi berbagai arah visual, bereksperimen dengan layout, dan menemukan pendekatan yang terasa pas untuk project-nya."
         },
         {
           "n": "03",
           "title": "Rapikan",
-          "body": "Detail, ritme, dan state diuji satu per satu."
+          "body": "Aku memperhatikan hierarki visual, spacing, dan detail kecil, lalu menyesuaikannya supaya pengalamannya terasa lebih utuh."
         },
         {
           "n": "04",
-          "title": "Dokumentasikan",
-          "body": "Component library, aturan spacing, catatan handoff."
+          "title": "Serahkan",
+          "body": "Aku menyatukan semuanya, merapikan file desain, dan menyiapkan komponen serta catatan yang dibutuhkan untuk handoff."
         }
       ],
       "expList": [
