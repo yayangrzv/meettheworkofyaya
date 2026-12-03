@@ -397,7 +397,7 @@ export default function DeskHome() {
               <span className="dk-hint" style={{ left: "4%", top: "2%", rotate: "-6deg" }}>{lampOn ? c.lampOn : c.lampOff}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in" }} onClick={() => setStripOpen(true)} aria-label="Look closer at the photobooth strip">
+            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in", zIndex: 5 }} onClick={() => setStripOpen(true)} aria-label="Look closer at the photobooth strip">
               <Duo name="frame" />
             </button>
 
@@ -501,7 +501,7 @@ export default function DeskHome() {
           <div className="dk-dialog" role="dialog" aria-label="Yaya is talking">
             <img className="dk-bob" src={`${IMG}/bust.webp`} alt="Yaya" draggable={false} />
             <div className="dk-dialog-body">
-              <p className="dk-speaker">yayang:</p>
+              <p className="dk-speaker">Yaya:</p>
               <button type="button" className="dk-line" onClick={advance} aria-label={lineDone ? "Continue" : "Show the whole line"}>
                 {line.slice(0, dlg.chars)}
                 {!lineDone && <b className="dk-blink dk-caret" />}
@@ -563,10 +563,21 @@ export default function DeskHome() {
           <div>
             <h2 className="dk-label">{c.bio.exp}</h2>
             {c.bio.expList.map((ex) => (
-              <div key={ex.when} className="dk-row">
-                <p className="dk-meta">{ex.when}</p>
-                <h3>{ex.role}</h3>
-                <p>{ex.desc}</p>
+              <div key={ex.when} className="dk-row dk-exp">
+                <h3>
+                  {ex.role}, <em>{ex.org}</em>
+                </h3>
+                <p className="dk-meta">
+                  {ex.when} · {ex.where}
+                </p>
+                {ex.about && <p className="dk-exp-about">{ex.about}</p>}
+                {ex.points.length > 0 && (
+                  <ul className="dk-exp-points">
+                    {ex.points.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             ))}
           </div>
@@ -612,14 +623,9 @@ export default function DeskHome() {
 
       {stripOpen && (
         <div className="dk-overlay dk-strip" onClick={() => setStripOpen(false)}>
-          <div className="dk-strip-paper">
-            {[0, 1, 2, 3].map((i) => (
-              <img key={i} src={`${IMG}/booth${i}.webp`} alt="Photobooth frame of Yaya" />
-            ))}
-          </div>
+          <img className="dk-strip-real" src={`${IMG}/strip_real.webp`} alt="Yaya's photobooth strip: holding a lemon at the market, at an event, a graduation day with family, and at Van Gogh Alive Jakarta" />
           <p>
             {c.stripText}
-            <span>{c.stripMeta}</span>
           </p>
         </div>
       )}

@@ -11,7 +11,7 @@ export type DeskCopy = {
     exp: string;
     skills: string;
     stepList: { n: string; title: string; body: string }[];
-    expList: { when: string; role: string; desc: string }[];
+    expList: { role: string; org: string; when: string; where: string; about: string; points: string[] }[];
     skillList: { k: string; v: string }[];
   };
   paragraph: [string, boolean][];
@@ -100,29 +100,62 @@ export const deskCopy: Record<Lang, DeskCopy> = {
       ],
       "expList": [
         {
-          "when": "Sep 2021 - now · Remote",
-          "role": "Creative Designer, Freelance",
-          "desc": "Digital products, brand identities, and institutional collateral for clients across industries. Since April 2026 also content and editorial strategy, turning complex information into concise narratives."
+          "role": "Creative Designer",
+          "org": "Independent / Freelance",
+          "when": "Sep 2021 - now",
+          "where": "Remote",
+          "about": "My own design practice, working with clients across industries.",
+          "points": [
+            "Designed digital products, brand identities, and institutional collateral, translating requirements into practical visual and interface solutions.",
+            "Since April 2026, expanded into content and editorial strategy, reading audience sentiment and community context to shape storytelling angles.",
+            "Turned complex information into concise, accessible narratives, adapting structure, pacing, and tone for digital content."
+          ]
         },
         {
-          "when": "Nov 2022 - Oct 2026 · Jakarta",
           "role": "UI/UX Designer",
-          "desc": "PT. Virtue Digital Indonesia: sole designer for government-facing services, transportation dashboards and mobile modules, brand identity systems, reusable UI libraries, and handoff documentation."
+          "org": "PT. Virtue Digital Indonesia",
+          "when": "Nov 2022 - Oct 2026",
+          "where": "Jakarta",
+          "about": "Sole designer for government-facing digital services and transportation platforms.",
+          "points": [
+            "Turned complex verification and compliance processes into clear, usable flows for public and institutional users.",
+            "Designed and optimized dashboards and mobile modules for transportation management, with seamless web-mobile integration and real-time monitoring.",
+            "Developed brand identity systems for internal product lines: logos, color palettes, typography, and visual guidelines.",
+            "Built reusable UI libraries and design documentation for consistent implementation and developer handoff."
+          ]
         },
         {
-          "when": "Jul 2021 - Oct 2022 · Jakarta",
           "role": "UI/UX Designer",
-          "desc": "PT. Media Baru Internasional: established the design function as lead designer, improved product interfaces with accessible practices, and built design documentation."
+          "org": "PT. Media Baru Internasional",
+          "when": "Jul 2021 - Oct 2022",
+          "where": "Jakarta",
+          "about": "",
+          "points": [
+            "Established the design function as lead designer, shaping design workflows and supporting the product development process.",
+            "Improved digital product interfaces through accessible design practices, usability considerations, and visual refinement.",
+            "Developed design documentation to support collaboration between design and development teams."
+          ]
         },
         {
-          "when": "Feb 2021 - Dec 2021 · Surabaya",
           "role": "UI/UX Designer",
-          "desc": "Apple Developer Academy, UC: 6 mobile apps delivered end-to-end, 2 curated teams with Agile and Scrum, usability testing with 10+ users, Employability SIG leader."
+          "org": "Apple Developer Academy, UC",
+          "when": "Feb 2021 - Dec 2021",
+          "where": "Surabaya",
+          "about": "",
+          "points": [
+            "Designed, prototyped, and delivered 6 mobile apps end-to-end with cross-functional teams, from research through testing.",
+            "Selected for 2 curated development teams, applying Agile and Scrum to strengthen design and development collaboration.",
+            "Led usability testing with 10+ real users to validate design decisions and uncover improvements.",
+            "Leader of the Employability SIG."
+          ]
         },
         {
-          "when": "2016 - 2020",
           "role": "Bachelor of Applied Computer",
-          "desc": "D4 Game Technology, Politeknik Elektronika Negeri Surabaya (PENS)."
+          "org": "Politeknik Elektronika Negeri Surabaya (PENS)",
+          "when": "2016 - 2020",
+          "where": "Surabaya",
+          "about": "D4 Game Technology.",
+          "points": []
         }
       ],
       "skillList": [
@@ -148,7 +181,7 @@ export const deskCopy: Record<Lang, DeskCopy> = {
     from: "from",
     fromPh: "a coworker",
     stick: "stick it →",
-    stripText: "I collect photobooth strips like other people collect receipts 📸",
+    stripText: "Some real-life bits I'd love to share ✨",
     stripMeta: "[when and where this one was taken]",
     closeLid: "close lid",
     desktopHint: "welcome to my desktop, pick a folder 👇",
@@ -226,29 +259,62 @@ export const deskCopy: Record<Lang, DeskCopy> = {
       ],
       "expList": [
         {
-          "when": "Sep 2021 - sekarang · Remote",
-          "role": "Creative Designer, Freelance",
-          "desc": "Produk digital, identitas brand, dan materi institusi untuk klien lintas industri. Sejak April 2026 juga strategi konten dan editorial, mengubah informasi kompleks jadi narasi yang ringkas."
+          "role": "Creative Designer",
+          "org": "Independen / Freelance",
+          "when": "Sep 2021 - sekarang",
+          "where": "Remote",
+          "about": "Praktik desainku sendiri, bekerja dengan klien dari berbagai industri.",
+          "points": [
+            "Mendesain produk digital, identitas brand, dan materi institusi, menerjemahkan kebutuhan jadi solusi visual dan antarmuka yang praktis.",
+            "Sejak April 2026 merambah strategi konten dan editorial, membaca sentimen audiens dan konteks komunitas untuk membentuk sudut cerita.",
+            "Mengubah informasi kompleks jadi narasi yang ringkas dan mudah dipahami, menyesuaikan struktur, tempo, dan nada untuk konten digital."
+          ]
         },
         {
-          "when": "Nov 2022 - Okt 2026 · Jakarta",
           "role": "UI/UX Designer",
-          "desc": "PT. Virtue Digital Indonesia: satu-satunya desainer untuk layanan pemerintah, dashboard dan modul mobile transportasi, sistem identitas brand, UI library, dan dokumentasi handoff."
+          "org": "PT. Virtue Digital Indonesia",
+          "when": "Nov 2022 - Okt 2026",
+          "where": "Jakarta",
+          "about": "Satu-satunya desainer untuk layanan digital pemerintah dan platform transportasi.",
+          "points": [
+            "Mengubah proses verifikasi dan kepatuhan yang rumit jadi alur yang jelas dan mudah dipakai oleh pengguna publik dan institusi.",
+            "Mendesain dan mengoptimalkan dashboard serta modul mobile untuk manajemen transportasi, dengan integrasi web-mobile dan monitoring real-time.",
+            "Mengembangkan sistem identitas brand untuk lini produk internal: logo, palet warna, tipografi, dan panduan visual.",
+            "Membangun UI library dan dokumentasi desain untuk implementasi yang konsisten dan handoff ke developer."
+          ]
         },
         {
-          "when": "Jul 2021 - Okt 2022 · Jakarta",
           "role": "UI/UX Designer",
-          "desc": "PT. Media Baru Internasional: membangun fungsi desain sebagai lead designer, menyempurnakan antarmuka produk dengan praktik aksesibel, dan menyusun dokumentasi desain."
+          "org": "PT. Media Baru Internasional",
+          "when": "Jul 2021 - Okt 2022",
+          "where": "Jakarta",
+          "about": "",
+          "points": [
+            "Membangun fungsi desain sebagai lead designer, membentuk alur kerja desain dan mendukung proses pengembangan produk.",
+            "Menyempurnakan antarmuka produk digital lewat praktik desain yang aksesibel, pertimbangan usability, dan perbaikan visual.",
+            "Menyusun dokumentasi desain untuk mendukung kolaborasi tim desain dan development."
+          ]
         },
         {
-          "when": "Feb 2021 - Des 2021 · Surabaya",
           "role": "UI/UX Designer",
-          "desc": "Apple Developer Academy, UC: 6 aplikasi mobile end-to-end, 2 tim terkurasi dengan Agile dan Scrum, usability testing dengan 10+ pengguna, Leader Employability SIG."
+          "org": "Apple Developer Academy, UC",
+          "when": "Feb 2021 - Des 2021",
+          "where": "Surabaya",
+          "about": "",
+          "points": [
+            "Mendesain, membuat prototype, dan merilis 6 aplikasi mobile dari riset sampai testing bersama tim lintas fungsi.",
+            "Terpilih di 2 tim pengembangan terkurasi, menerapkan Agile dan Scrum untuk memperkuat kolaborasi desain dan development.",
+            "Memimpin usability testing dengan 10+ pengguna nyata untuk memvalidasi keputusan desain.",
+            "Leader Employability SIG."
+          ]
         },
         {
-          "when": "2016 - 2020",
           "role": "Sarjana Terapan Komputer",
-          "desc": "D4 Teknologi Game, Politeknik Elektronika Negeri Surabaya (PENS)."
+          "org": "Politeknik Elektronika Negeri Surabaya (PENS)",
+          "when": "2016 - 2020",
+          "where": "Surabaya",
+          "about": "D4 Teknologi Game.",
+          "points": []
         }
       ],
       "skillList": [
@@ -274,7 +340,7 @@ export const deskCopy: Record<Lang, DeskCopy> = {
     from: "dari",
     fromPh: "rekan kerja",
     stick: "tempel →",
-    stripText: "Aku ngoleksi strip photobooth kayak orang lain ngoleksi struk belanja 📸",
+    stripText: "Sedikit potongan hidupku yang pengin aku bagi ✨",
     stripMeta: "[kapan dan di mana ini diambil]",
     closeLid: "tutup laptop",
     desktopHint: "selamat datang di desktopku, pilih foldernya 👇",
