@@ -501,7 +501,7 @@ export default function DeskHome() {
           <div className="dk-dialog" role="dialog" aria-label="Yaya is talking">
             <img className="dk-bob" src={`${IMG}/bust.webp`} alt="Yaya" draggable={false} />
             <div className="dk-dialog-body">
-              <p className="dk-speaker">yayang:</p>
+              <p className="dk-speaker">Yaya:</p>
               <button type="button" className="dk-line" onClick={advance} aria-label={lineDone ? "Continue" : "Show the whole line"}>
                 {line.slice(0, dlg.chars)}
                 {!lineDone && <b className="dk-blink dk-caret" />}
@@ -626,7 +626,6 @@ export default function DeskHome() {
           <img className="dk-strip-real" src={`${IMG}/strip_real.webp`} alt="Yaya's photobooth strip: holding a lemon at the market, at an event, a graduation day with family, and at Van Gogh Alive Jakarta" />
           <p>
             {c.stripText}
-            <span>{c.stripMeta}</span>
           </p>
         </div>
       )}
