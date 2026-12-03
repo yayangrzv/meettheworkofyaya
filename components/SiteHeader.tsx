@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme } from "@/lib/theme-context";
 import { deskCopy } from "@/lib/desk-copy";
@@ -21,9 +21,28 @@ export default function SiteHeader() {
   const c = deskCopy[lang];
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Glass pill once the page has scrolled a little.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const goAbout = () => {
+    const el = document.getElementById("intro");
+    if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    el.classList.remove("in-wave");
+    void el.offsetWidth;
+    el.classList.add("in-wave");
+  };
 
   return (
-    <header className="dk-header">
+    <header className={`dk-header${scrolled ? " dk-glass" : ""}`}>
       <Link href="/" className="dk-brand" aria-label="Home">
         <img src="/images/desk/avatar_sticker.webp" alt="" width={40} height={40} />
         <span>yayang rahmadina</span>
@@ -55,12 +74,12 @@ export default function SiteHeader() {
           {c.works}
         </Link>
         {onHome ? (
-          <button type="button" className="dk-navlink" onClick={() => window.dispatchEvent(new Event("yaya:hi"))}>
+          <button type="button" className="dk-navlink" onClick={goAbout}>
             <img src="/images/desk/avatar_sticker.webp" alt="" width={30} height={30} />
             {c.about}
           </button>
         ) : (
-          <Link href="/#hi" className="dk-navlink">
+          <Link href="/about/" className="dk-navlink">
             <img src="/images/desk/avatar_sticker.webp" alt="" width={30} height={30} />
             {c.about}
           </Link>

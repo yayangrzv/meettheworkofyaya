@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/lang-context";
+import IntroBlock from "./IntroBlock";
+import HowIWork from "./HowIWork";
 import { useTheme } from "@/lib/theme-context";
 import { deskCopy } from "@/lib/desk-copy";
 
@@ -81,9 +83,7 @@ export default function DeskHome() {
   const [screen, setScreen] = useState<"design" | "docs">("design");
   const [floaties, setFloaties] = useState<{ e: string; left: number; delay: number; size: number; k: number }[]>([]);
   const [dlg, setDlg] = useState<{ open: boolean; idx: number; chars: number }>({ open: false, idx: 0, chars: 0 });
-  const [written, setWritten] = useState(false);
 
-  const procRef = useRef<HTMLParagraphElement>(null);
   const lapRef = useRef<HTMLButtonElement>(null);
   const lapScreenRef = useRef<HTMLSpanElement>(null);
   const hiRef = useRef<() => void>(() => {});
@@ -175,26 +175,6 @@ export default function DeskHome() {
     };
   }, []);
 
-  // The about paragraph writes itself in once, the first time it scrolls into view.
-  useEffect(() => {
-    const el = procRef.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setWritten(true); // eslint-disable-line react-hooks/set-state-in-effect
-      return;
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setWritten(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.35 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
 
   useEffect(() => {
     const t = timers.current;
@@ -377,7 +357,6 @@ export default function DeskHome() {
     }
   };
 
-  const segStarts = c.paragraph.map((_, i) => c.paragraph.slice(0, i).reduce((sum, [t]) => sum + Array.from(t).length, 0));
 
   return (
     <main className="dk-page">
@@ -526,33 +505,11 @@ export default function DeskHome() {
       </section>
 
       <section className="dk-process">
-        <p ref={procRef} className={written ? "dk-write" : "dk-pending"}>
-          {c.paragraph.map(([text, blue], si) => (
-            <span key={`${lang}-${si}`} className={blue ? "dk-blue" : undefined}>
-              {Array.from(text).map((ch, ci) => {
-                const n = segStarts[si] + ci;
-                return (
-                  <span key={n} className="dk-l" style={{ "--n": n } as React.CSSProperties}>
-                    {ch}
-                  </span>
-                );
-              })}
-            </span>
-          ))}
-        </p>
+        <IntroBlock />
+        <HowIWork />
         <div className="dk-about">
           <div>
-            <h2 className="dk-label">{c.bio.steps}</h2>
-            <div className="dk-steps">
-              {c.bio.stepList.map((st) => (
-                <div key={st.n} className="dk-step">
-                  <p className="dk-step-n">{st.n}</p>
-                  <h3>{st.title}</h3>
-                  <p>{st.body}</p>
-                </div>
-              ))}
-            </div>
-            <h2 className="dk-label dk-label-gap">{c.bio.skills}</h2>
+            <h2 className="dk-label">{c.bio.skills}</h2>
             {c.bio.skillList.map((sk) => (
               <div key={sk.k} className="dk-row">
                 <p className="dk-meta">{sk.k}</p>
