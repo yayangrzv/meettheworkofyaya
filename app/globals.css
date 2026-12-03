@@ -683,6 +683,12 @@ button:focus-visible,
 .dk-row { border-top: 1px dashed var(--dk-line); padding: 14px 0; }
 .dk-meta { margin-bottom: 2px !important; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--dk-muted); }
 .dk-skill { font-size: 21px; line-height: 29px; color: var(--dk-ink); }
+.dk-exp { padding: 16px 0 18px; }
+.dk-exp h3 { margin: 0 !important; }
+.dk-exp h3 em { font-style: italic; }
+.dk-exp .dk-meta { margin: 4px 0 0 !important; }
+.dk-about .dk-row > p.dk-exp-about { margin-top: 10px; font-size: 19px; line-height: 27px; color: var(--dk-ink); }
+.dk-exp-points { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 26px; color: var(--dk-muted); }
 @media (max-width: 760px) {
   .dk-about { grid-template-columns: minmax(0, 1fr); }
   .dk-bubble { top: 4%; font-size: 22px; border-radius: 18px; }

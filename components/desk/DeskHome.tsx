@@ -563,10 +563,21 @@ export default function DeskHome() {
           <div>
             <h2 className="dk-label">{c.bio.exp}</h2>
             {c.bio.expList.map((ex) => (
-              <div key={ex.when} className="dk-row">
-                <p className="dk-meta">{ex.when}</p>
-                <h3>{ex.role}</h3>
-                <p>{ex.desc}</p>
+              <div key={ex.when} className="dk-row dk-exp">
+                <h3>
+                  {ex.role}, <em>{ex.org}</em>
+                </h3>
+                <p className="dk-meta">
+                  {ex.when} · {ex.where}
+                </p>
+                {ex.about && <p className="dk-exp-about">{ex.about}</p>}
+                {ex.points.length > 0 && (
+                  <ul className="dk-exp-points">
+                    {ex.points.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             ))}
           </div>
