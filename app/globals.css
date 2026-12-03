@@ -751,8 +751,12 @@ button:focus-visible,
 .dk-folder:hover em, .dk-folder:focus-visible em { opacity: 1; }
 
 .dk-strip { gap: 32px; flex-wrap: wrap; cursor: zoom-out; background: color-mix(in srgb, var(--dk-bg) 90%, transparent); }
-.dk-strip-paper { width: 200px; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 36px; rotate: -4deg; background: #fff; box-shadow: 18px 24px 30px rgba(0, 0, 0, 0.18); }
-.dk-strip-paper img { display: block; width: 100%; aspect-ratio: 1.2; object-fit: cover; }
+.dk-strip-real {
+  display: block; height: min(86vh, 900px); width: auto; max-width: 90vw; object-fit: contain;
+  rotate: -3deg; border: 8px solid #fff; box-shadow: 18px 24px 30px rgba(0, 0, 0, 0.22);
+  animation: dk-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@media (max-width: 760px) { .dk-strip-real { height: min(70vh, 760px); border-width: 6px; } .dk-strip { overflow-y: auto; } }
 .dk-strip p { max-width: 280px; margin: 0; font-family: var(--font-reenie), cursive; font-size: 34px; line-height: 1.2; color: var(--dk-ink); }
 .dk-strip p span { display: block; font-size: 22px; color: var(--dk-muted); }
 

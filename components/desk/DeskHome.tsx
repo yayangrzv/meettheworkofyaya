@@ -612,11 +612,7 @@ export default function DeskHome() {
 
       {stripOpen && (
         <div className="dk-overlay dk-strip" onClick={() => setStripOpen(false)}>
-          <div className="dk-strip-paper">
-            {[0, 1, 2, 3].map((i) => (
-              <img key={i} src={`${IMG}/booth${i}.webp`} alt="Photobooth frame of Yaya" />
-            ))}
-          </div>
+          <img className="dk-strip-real" src={`${IMG}/strip_real.webp`} alt="Yaya's photobooth strip: holding a lemon at the market, at an event, a graduation day with family, and at Van Gogh Alive Jakarta" />
           <p>
             {c.stripText}
             <span>{c.stripMeta}</span>
