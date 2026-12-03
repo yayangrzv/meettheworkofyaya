@@ -752,7 +752,7 @@ button:focus-visible,
 
 .dk-strip { gap: 32px; flex-wrap: wrap; cursor: zoom-out; background: color-mix(in srgb, var(--dk-bg) 90%, transparent); }
 .dk-strip-real {
-  display: block; height: min(86vh, 900px); width: auto; max-width: 90vw; object-fit: contain;
+  display: block; height: min(78vh, 900px); margin-top: 48px; width: auto; max-width: 90vw; object-fit: contain;
   rotate: -3deg; border: 8px solid #fff; box-shadow: 18px 24px 30px rgba(0, 0, 0, 0.22);
   animation: dk-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
