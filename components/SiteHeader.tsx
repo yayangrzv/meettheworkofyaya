@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme } from "@/lib/theme-context";
 import { deskCopy } from "@/lib/desk-copy";
@@ -18,6 +19,8 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const onHome = pathname === "/" || pathname === "";
   const c = deskCopy[lang];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const close = () => setMenuOpen(false);
 
   return (
     <header className="dk-header">
@@ -26,7 +29,24 @@ export default function SiteHeader() {
         <span>yayang rahmadina</span>
       </Link>
 
-      <nav className="dk-nav" aria-label="Primary">
+      <button
+        type="button"
+        className="dk-burger"
+        onClick={() => setMenuOpen((v) => !v)}
+        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        aria-expanded={menuOpen}
+        aria-controls="dk-nav"
+      >
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          {menuOpen ? (
+            <path d="M7 7c5 4 9 9 14 14M21 7c-5 4-9 9-14 14" />
+          ) : (
+            <path d="M5 8c6-1 12 1 18-.5M5 14.5c6-.8 12 .8 18-.3M5 21c6-1 12 .6 18-.4" />
+          )}
+        </svg>
+      </button>
+
+      <nav id="dk-nav" className={`dk-nav${menuOpen ? " dk-nav-open" : ""}`} aria-label="Primary" onClick={(e) => { if ((e.target as HTMLElement).closest("a,button")) close(); }}>
         <Link href="/works/" className="dk-navlink">
           <svg width="30" height="25" viewBox="0 0 80 67" aria-hidden="true">
             <path d="M3 9a5 5 0 0 1 5-5h20l6 6h38a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#3d9cec" />

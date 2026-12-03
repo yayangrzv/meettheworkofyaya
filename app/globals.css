@@ -588,7 +588,8 @@ button:focus-visible,
 
 /* story-game dialogue */
 .dk-dialog {
-  position: absolute; left: 6%; right: 6%; bottom: 24px; z-index: 95;
+  position: fixed; left: 50%; translate: -50% 0; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 300;
+  width: min(1180px, calc(100% - 32px)); height: 240px; box-sizing: border-box;
   display: flex; align-items: center; gap: clamp(14px, 2.4vw, 40px);
   padding: 24px clamp(16px, 2.4vw, 32px) 24px clamp(20px, 4vw, 64px);
   border: 1.5px dashed var(--dk-line); border-radius: 24px;
@@ -599,10 +600,10 @@ button:focus-visible,
 @keyframes dk-rise { from { opacity: 0; transform: translateY(16px); } }
 .dk-bob { width: clamp(96px, 13vw, 172px); flex-shrink: 0; display: block; animation: dk-bob 2.8s ease-in-out infinite; }
 @keyframes dk-bob { 50% { transform: translateY(-4px); } }
-.dk-dialog-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.dk-dialog-body { flex: 1; min-width: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; justify-content: safe center; gap: 6px; }
 .dk-speaker { margin: 0; font-family: var(--font-instrument), serif; font-style: italic; font-size: 24px; color: var(--dk-muted); }
 .dk-line {
-  all: unset; position: relative; display: block; min-height: 4.8em; padding-right: 36px; cursor: pointer;
+  all: unset; position: relative; display: block; padding-right: 36px; cursor: pointer;
   font-family: var(--font-reenie), cursive; font-size: clamp(22px, 2.3vw, 32px); line-height: 1.6;
 }
 .dk-caret { width: 2px; height: 0.9em; }
@@ -616,6 +617,14 @@ button:focus-visible,
 }
 .dk-choices button:hover { background: var(--dk-chip); }
 .dk-dialog-x { right: 12px; top: 10px; }
+@media (max-width: 760px) {
+  .dk-dialog { height: 300px; padding: 14px 16px; align-items: stretch; }
+  .dk-bob { position: absolute; left: 14px; top: 8px; width: 56px; }
+  .dk-dialog-body { justify-content: flex-start; padding-top: 4px; }
+  .dk-speaker { min-height: 52px; display: flex; align-items: center; padding-left: 66px; }
+  .dk-line { font-size: 22px; line-height: 1.5; padding-right: 24px; }
+  .dk-choices button { font-size: 20px; }
+}
 
 /* process section */
 .dk-process {
@@ -751,6 +760,21 @@ button:focus-visible,
   border: 0; background: transparent; cursor: pointer; color: inherit; text-decoration: none;
 }
 .dk-navlink img { display: block; width: 30px; height: 30px; }
+.dk-burger { display: none; }
+@media (max-width: 760px) {
+  .dk-burger {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+    padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer;
+  }
+  .dk-nav {
+    display: none; position: absolute; top: calc(100% + 4px); right: 16px; z-index: 250;
+    flex-direction: column; align-items: stretch; gap: 0; min-width: 220px; padding: 8px;
+    background: var(--dk-paper); border: 1.5px dashed var(--dk-line); border-radius: 16px;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.14);
+  }
+  .dk-nav.dk-nav-open { display: flex; }
+  .dk-nav .dk-navlink, .dk-nav .dk-navbtn { justify-content: flex-start; padding: 4px 10px; height: auto; min-height: 48px; }
+}
 .dk-navbtn {
   display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 8px;
   border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 22px;
