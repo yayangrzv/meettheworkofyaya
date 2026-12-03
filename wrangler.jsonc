@@ -1,7 +1,26 @@
 {
   "name": "meettheworkofyaya",
+  "main": "worker/index.js",
   "compatibility_date": "2026-09-05",
   "assets": {
-    "directory": "./out"
+    "directory": "./out",
+    "binding": "ASSETS",
+    // Only the notes API runs through the Worker; every page is served straight from ./out.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yaya-notes",
+      // Paste the Database ID from Cloudflare: Storage & Databases -> D1 -> yaya-notes.
+      "database_id": "57392bab-a833-41e6-ab27-1cd534b76c88"
+    }
+  ],
+  "vars": {
+    "NOTES_TO": "yayangrahmadina@gmail.com"
+  },
+  // Weekly digest: Monday 09:00 WIB (02:00 UTC).
+  "triggers": {
+    "crons": ["0 2 * * 1"]
   }
 }

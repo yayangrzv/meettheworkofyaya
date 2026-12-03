@@ -1,26 +1,27 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk, Caveat } from "next/font/google";
+import { Reenie_Beanie, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { LangProvider } from "@/lib/lang-context";
 import { ThemeProvider } from "@/lib/theme-context";
-import Header from "@/components/Header";
+import SiteHeader from "@/components/SiteHeader";
 
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+const reenie = Reenie_Beanie({
+  variable: "--font-reenie",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: "400",
   display: "swap",
 });
 
-const caveat = Caveat({
-  variable: "--font-caveat",
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Yayang Rahmadina — UI/UX Designer",
+  title: "Meet the work of Yaya · Yayang Rahmadina, UI/UX Designer",
   description:
     "Yayang Rahmadina designs interfaces for systems that refuse to be simple — fleet dashboards, data platforms, and public sector tools.",
   openGraph: {
@@ -46,7 +47,7 @@ const themeInitScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${caveat.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${reenie.variable} ${instrument.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <LangProvider>
             <div className="ambient-bg" aria-hidden="true" />
-            <Header />
+            <SiteHeader />
             <div className="relative z-[1]">{children}</div>
           </LangProvider>
         </ThemeProvider>

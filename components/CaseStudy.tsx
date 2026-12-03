@@ -34,7 +34,7 @@ export default function CaseStudy({
   return (
     <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-10 sm:px-6">
       <Link
-        href="/#works"
+        href="/works/"
         className="inline-flex items-center gap-1.5 text-sm text-sub transition-colors hover:text-ink"
       >
         ← {lang === "en" ? "All works" : "Semua karya"}
@@ -155,7 +155,7 @@ export default function CaseStudy({
       </CaseStudySection>
 
       <div className="flex flex-col items-start justify-between gap-4 border-t border-line pt-8 sm:flex-row sm:items-center">
-        <Link href="/#works" className="text-sm text-sub transition-colors hover:text-ink">
+        <Link href="/works/" className="text-sm text-sub transition-colors hover:text-ink">
           ← {lang === "en" ? "All works" : "Semua karya"}
         </Link>
         <Link
