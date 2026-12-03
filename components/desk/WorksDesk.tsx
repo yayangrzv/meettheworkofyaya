@@ -15,6 +15,12 @@ type Work = {
 
 const WORKS: Work[] = [
   {
+    name: "Payload Monitoring System",
+    meta: "2025 · UI/UX Designer",
+    note: {
+      en: "An in-cab app for vehicle-mounted payload monitoring on a rugged tablet, for Lacak.io. The case study is a live prototype you can tap through.",
+      id: "Aplikasi di kabin kendaraan untuk memantau muatan di tablet rugged, untuk Lacak.io. Studi kasusnya berupa prototype yang bisa langsung dicoba.",
+    },  {
     name: "AHU Online",
     meta: "[year] · [your role]",
     note: {
@@ -46,15 +52,10 @@ const WORKS: Work[] = [
     rot: 0.4,
     href: "/work/datahive/",
   },
-  {
-    name: "Payload Monitoring System",
-    meta: "[year] · [your role]",
-    note: {
-      en: "[One or two lines on the monitoring dashboard you designed.]",
-      id: "[Satu atau dua kalimat tentang dashboard monitoring yang kamu desain.]",
-    },
-    tags: ["dashboard", "UX"],
+
+    tags: ["in-cab app", "dashboard", "prototype"],
     rot: -0.5,
+    href: "/work/payload-monitoring/",
   },
 ];
 
