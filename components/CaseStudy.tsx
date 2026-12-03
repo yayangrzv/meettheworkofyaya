@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useLang } from "@/lib/lang-context";
+import { deskCopy } from "@/lib/desk-copy";
 import type { Project } from "@/lib/types";
-import Placeholder from "./Placeholder";
-import CaseStudySection from "./CaseStudySection";
+import { DeskSlot } from "./desk/DeskPage";
 
 const sectionTitles = {
   overview: { en: "Overview", id: "Overview" },
@@ -22,149 +22,128 @@ const metaLabels = {
   scope: { en: "Scope", id: "Cakupan" },
 };
 
-export default function CaseStudy({
-  project,
-  nextProject,
-}: {
-  project: Project;
-  nextProject: Project;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="cs-sec">
+      <h2 className="dk-label cs-sec-title">{title}</h2>
+      <div className="cs-sec-body">{children}</div>
+    </section>
+  );
+}
+
+export default function CaseStudy({ project, nextProject }: { project: Project; nextProject: Project }) {
   const { lang, t } = useLang();
 
   return (
-    <main className="mx-auto max-w-[1240px] px-4 pb-24 pt-10 sm:px-6">
-      <Link
-        href="/works/"
-        className="inline-flex items-center gap-1.5 text-sm text-sub transition-colors hover:text-ink"
-      >
-        ← {lang === "en" ? "All works" : "Semua karya"}
-      </Link>
+    <main className="dk-page">
+      <section className="wk-box">
+        <Link href="/works/" className="wk-back">
+          {lang === "en" ? "← back to selected works" : "← balik ke karya pilihan"}
+        </Link>
+        <p className="dk-label cs-kind">{t(project.kind)}</p>
+        <h1 className="dp-title">{project.title}</h1>
+        <p className="wk-intro">{t(project.tagline)}</p>
 
-      <header className="mt-8 space-y-6 border-b border-line pb-12">
-        <p className="eyebrow">
-          {project.num} — {t(project.kind)}
-        </p>
-        <h1 className="max-w-[16ch] text-[clamp(2.375rem,7vw,6rem)] font-medium leading-[0.94] tracking-[-0.045em]">
-          {project.title}
-        </h1>
-        <p className="max-w-[60ch] text-lg leading-relaxed text-sub sm:text-xl">
-          {t(project.tagline)}
-        </p>
-
-        <div className="grid grid-cols-2 gap-6 pt-6 sm:grid-cols-4">
-          <div className="border-l-2 border-line pl-4">
-            <p className="eyebrow">{t(metaLabels.role)}</p>
-            <p className="mt-1 text-sm">{t(project.meta.role)}</p>
-          </div>
-          <div className="border-l-2 border-line pl-4">
-            <p className="eyebrow">{t(metaLabels.company)}</p>
-            <p className="mt-1 text-sm">{project.meta.company}</p>
-          </div>
-          <div className="border-l-2 border-line pl-4">
-            <p className="eyebrow">{t(metaLabels.period)}</p>
-            <p className="mt-1 text-sm">{project.meta.period}</p>
-          </div>
-          <div className="border-l-2 border-line pl-4">
-            <p className="eyebrow">{t(metaLabels.scope)}</p>
-            <p className="mt-1 text-sm">{t(project.meta.scope)}</p>
-          </div>
-        </div>
-      </header>
-
-      <div className="pt-12">
-        <Placeholder label={project.heroSlotLabel} ratio="16 / 9" />
-      </div>
-
-      <CaseStudySection number="01" title={t(sectionTitles.overview)}>
-        {t(project.overview)
-          .split("\n\n")
-          .map((para, i) => (
-            <p key={i} className="max-w-[68ch] text-[15px] leading-relaxed text-sub">
-              {para}
-            </p>
-          ))}
-        <a
-          href={project.externalLink.href}
-          target={project.externalLink.href.startsWith("mailto:") ? undefined : "_blank"}
-          rel="noopener noreferrer"
-          className="btn-primary inline-block rounded-full px-5 py-2.5 text-sm font-medium"
-        >
-          {t(project.externalLink.label)} →
-        </a>
-      </CaseStudySection>
-
-      <CaseStudySection number="02" title={t(sectionTitles.role)}>
-        <p className="max-w-[68ch] text-[15px] leading-relaxed text-sub">{t(project.role)}</p>
-        <div className="space-y-3">
-          {project.team.map((member, i) => (
-            <div
-              key={i}
-              className="glass flex flex-col gap-1 p-5 sm:flex-row sm:items-baseline sm:gap-6"
-            >
-              <span className="shrink-0 font-medium sm:w-32">{t(member.label)}</span>
-              <span className="text-sm leading-relaxed text-sub">{t(member.description)}</span>
+        <div className="cs-meta">
+          {(
+            [
+              [metaLabels.role, t(project.meta.role)],
+              [metaLabels.company, project.meta.company],
+              [metaLabels.period, project.meta.period],
+              [metaLabels.scope, t(project.meta.scope)],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label.en} className="cs-meta-item">
+              <p className="dk-meta">{t(label)}</p>
+              <p className="cs-meta-val">{value}</p>
             </div>
           ))}
         </div>
-      </CaseStudySection>
 
-      <CaseStudySection number="03" title={t(sectionTitles.explore)}>
-        <p className="max-w-[68ch] text-[15px] leading-relaxed text-sub">{t(project.explore)}</p>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-6">
-          {project.sketches.map((sketch, i) => (
-            <div key={i} className="space-y-2">
-              <Placeholder label={t(sketch.label)} ratio="4 / 3" />
-            </div>
-          ))}
+        <div className="cs-hero">
+          <DeskSlot label={project.heroSlotLabel} ratio="16 / 9" />
         </div>
-      </CaseStudySection>
 
-      <CaseStudySection number="04" title={t(sectionTitles.iteration)}>
-        <div className="space-y-10">
-          {project.iterations.map((iteration, i) => (
-            <div key={i} className="glass space-y-4 p-5 sm:p-6">
-              <div className="grid grid-cols-2 gap-3">
-                <Placeholder label="BEFORE" ratio="4 / 3" />
-                <Placeholder label="AFTER" ratio="4 / 3" />
+        <Section title={t(sectionTitles.overview)}>
+          {t(project.overview)
+            .split("\n\n")
+            .map((para, i) => (
+              <p key={i} className="cs-p">
+                {para}
+              </p>
+            ))}
+          <a
+            href={project.externalLink.href}
+            target={project.externalLink.href.startsWith("mailto:") ? undefined : "_blank"}
+            rel="noopener noreferrer"
+            className="dp-pill dp-pill-blue"
+          >
+            {t(project.externalLink.label)} →
+          </a>
+        </Section>
+
+        <Section title={t(sectionTitles.role)}>
+          <p className="cs-p">{t(project.role)}</p>
+          <div className="cs-team">
+            {project.team.map((member, i) => (
+              <div key={i} className="dp-card cs-team-row">
+                <span className="dp-card-title">{t(member.label)}</span>
+                <span className="dp-card-body">{t(member.description)}</span>
               </div>
-              <h3 className="font-medium tracking-[-0.02em]">{t(iteration.title)}</h3>
-              <p className="text-sm leading-relaxed text-sub">{t(iteration.body)}</p>
-            </div>
-          ))}
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t(sectionTitles.explore)}>
+          <p className="cs-p">{t(project.explore)}</p>
+          <div className="cs-sketches">
+            {project.sketches.map((sketch, i) => (
+              <DeskSlot key={i} label={t(sketch.label)} />
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t(sectionTitles.iteration)}>
+          <div className="cs-iters">
+            {project.iterations.map((it, i) => (
+              <article key={i} className="dp-card">
+                <div className="cs-ba">
+                  <DeskSlot label="before" />
+                  <DeskSlot label="after" />
+                </div>
+                <h3 className="dp-card-title">{t(it.title)}</h3>
+                <p className="dp-card-body">{t(it.body)}</p>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t(sectionTitles.handoff)}>
+          <p className="cs-p">{t(project.handoff)}</p>
+          <div className="dp-pills">
+            {project.deliverables.map((d, i) => (
+              <span key={i} className="dp-pill dp-pill-static">
+                {t(d)}
+              </span>
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t(sectionTitles.reflection)}>
+          <p className="dp-hand cs-quote">&ldquo;{t(project.reflection)}&rdquo;</p>
+        </Section>
+
+        <div className="cs-foot">
+          <Link href="/works/" className="wk-back">
+            {lang === "en" ? "← all works" : "← semua karya"}
+          </Link>
+          <Link href={`/work/${nextProject.slug}/`} className="cs-next">
+            <span className="dk-meta">{lang === "en" ? "next project" : "proyek selanjutnya"}</span>
+            <span className="cs-next-title">{nextProject.title} →</span>
+          </Link>
         </div>
-      </CaseStudySection>
-
-      <CaseStudySection number="05" title={t(sectionTitles.handoff)}>
-        <p className="max-w-[68ch] text-[15px] leading-relaxed text-sub">{t(project.handoff)}</p>
-        <div className="flex flex-wrap gap-2">
-          {project.deliverables.map((d, i) => (
-            <span
-              key={i}
-              className="rounded-full border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide text-mut"
-            >
-              {t(d)}
-            </span>
-          ))}
-        </div>
-      </CaseStudySection>
-
-      <CaseStudySection number="06" title={t(sectionTitles.reflection)}>
-        <p className="max-w-[52ch] text-[clamp(1.25rem,2.6vw,1.75rem)] font-medium leading-[1.3] tracking-[-0.02em]">
-          “{t(project.reflection)}”
-        </p>
-      </CaseStudySection>
-
-      <div className="flex flex-col items-start justify-between gap-4 border-t border-line pt-8 sm:flex-row sm:items-center">
-        <Link href="/works/" className="text-sm text-sub transition-colors hover:text-ink">
-          ← {lang === "en" ? "All works" : "Semua karya"}
-        </Link>
-        <Link
-          href={`/work/${nextProject.slug}`}
-          className="text-sm font-medium transition-colors hover:text-[var(--accent)]"
-        >
-          {lang === "en" ? "Next project" : "Proyek selanjutnya"}: {nextProject.title} →
-        </Link>
-      </div>
+      </section>
+      <footer className="dk-footer">{deskCopy[lang].footer}</footer>
     </main>
   );
 }
