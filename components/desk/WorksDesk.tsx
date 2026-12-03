@@ -20,7 +20,12 @@ const WORKS: Work[] = [
     note: {
       en: "An in-cab app for vehicle-mounted payload monitoring on a rugged tablet, for Lacak.io. The case study is a live prototype you can tap through.",
       id: "Aplikasi di kabin kendaraan untuk memantau muatan di tablet rugged, untuk Lacak.io. Studi kasusnya berupa prototype yang bisa langsung dicoba.",
-    },  {
+    },
+    tags: ["in-cab app", "dashboard", "prototype"],
+    rot: -0.5,
+    href: "/work/payload-monitoring/",
+  },
+  {
     name: "AHU Online",
     meta: "[year] · [your role]",
     note: {
@@ -51,11 +56,6 @@ const WORKS: Work[] = [
     tags: ["audit", "landing page"],
     rot: 0.4,
     href: "/work/datahive/",
-  },
-
-    tags: ["in-cab app", "dashboard", "prototype"],
-    rot: -0.5,
-    href: "/work/payload-monitoring/",
   },
 ];
 
