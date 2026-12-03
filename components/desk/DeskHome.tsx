@@ -11,8 +11,10 @@ import { deskCopy } from "@/lib/desk-copy";
 
 const IMG = "/images/desk";
 
-type Note = { id: number; text: string; from: string; color: string; x: number; y: number; rot: number; z: number };
-type Drag = { id: number; dx: number; dy: number } | null;
+type BoardNote = { id: number; text: string; author: string; color: string };
+type Turnstile = { render: (el: HTMLElement, opts: Record<string, unknown>) => string; reset: (id?: string) => void };
+
+const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
 const FOLDERS: { label: string; href?: string; papers?: boolean }[] = [
   { label: "Selected Works", href: "/works/", papers: true },
@@ -23,7 +25,6 @@ const FOLDERS: { label: string; href?: string; papers?: boolean }[] = [
   { label: "Floaties.zip" },
 ];
 
-const NOTE_COLORS = ["#fffdf7", "#f3ecd6", "#e6ecfb", "#f1efe9"];
 const FLOATIES = ["✨", "💖", "🎨", "📸", "🌼", "🪴", "☕", "✎"];
 
 /** A pair of stickers: the warm one shows with the lamp on, the mono one with it off. */
@@ -68,8 +69,13 @@ export default function DeskHome() {
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [noteFrom, setNoteFrom] = useState("");
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [drag, setDrag] = useState<Drag>(null);
+  const [padTab, setPadTab] = useState<"write" | "board">("write");
+  const [board, setBoard] = useState<BoardNote[]>([]);
+  const [boardState, setBoardState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [sending, setSending] = useState(false);
+  const tsBox = useRef<HTMLDivElement>(null);
+  const tsToken = useRef("");
+  const tsId = useRef<string | undefined>(undefined);
   const [sip, setSip] = useState(false);
   const [watering, setWatering] = useState(false);
   const [screen, setScreen] = useState<"design" | "docs">("design");
@@ -77,13 +83,11 @@ export default function DeskHome() {
   const [dlg, setDlg] = useState<{ open: boolean; idx: number; chars: number }>({ open: false, idx: 0, chars: 0 });
   const [written, setWritten] = useState(false);
 
-  const deskRef = useRef<HTMLDivElement>(null);
   const procRef = useRef<HTMLParagraphElement>(null);
   const lapRef = useRef<HTMLButtonElement>(null);
   const lapScreenRef = useRef<HTMLSpanElement>(null);
   const hiRef = useRef<() => void>(() => {});
   const timers = useRef<{ bubble?: number; peek?: number; type?: number; misc?: number }>({});
-  const zTop = useRef(10);
   const audio = useRef<AudioContext | null>(null);
   const [muted, setMuted] = useState(false);
   const mutedRef = useRef(false);
@@ -288,63 +292,100 @@ export default function DeskHome() {
   };
   const onUnpeek = () => window.clearTimeout(timers.current.peek);
 
-  /* ---------- sticky notes ---------- */
-  const stickNote = () => {
+  /* ---------- sticky notes board ---------- */
+  const loadBoard = useCallback(async () => {
+    setBoardState("loading");
+    try {
+      const res = await fetch("/api/notes", { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()) as { notes: BoardNote[] };
+      setBoard(data.notes);
+      setBoardState("ready");
+    } catch {
+      setBoardState("error");
+    }
+  }, []);
+
+  // Load the board the first time the notepad opens.
+  useEffect(() => {
+    if (noteOpen && boardState === "idle") void loadBoard(); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [noteOpen, boardState, loadBoard]);
+
+  // Optional Turnstile check, only when a site key is configured.
+  useEffect(() => {
+    if (!TURNSTILE_KEY || !noteOpen || padTab !== "write") return;
+    const w = window as unknown as { turnstile?: Turnstile };
+    const mount = () => {
+      if (!w.turnstile || !tsBox.current || tsBox.current.childElementCount) return;
+      tsId.current = w.turnstile.render(tsBox.current, {
+        sitekey: TURNSTILE_KEY,
+        size: "flexible",
+        callback: (t: string) => (tsToken.current = t),
+        "expired-callback": () => (tsToken.current = ""),
+      });
+    };
+    if (w.turnstile) {
+      mount();
+      return;
+    }
+    let script = document.querySelector<HTMLScriptElement>("script[data-turnstile]");
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.dataset.turnstile = "1";
+      document.head.appendChild(script);
+    }
+    script.addEventListener("load", mount);
+    return () => script?.removeEventListener("load", mount);
+  }, [noteOpen, padTab]);
+
+  const stickNote = async () => {
     const text = noteText.trim();
     if (!text) {
       say(c.writeFirst, 1800);
       return;
     }
-    zTop.current += 1;
-    setNotes((n) =>
-      n.concat({
-        id: Date.now(),
-        text,
-        from: noteFrom.trim() || c.fromPh,
-        color: NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)],
-        x: 80 + Math.random() * 12,
-        y: 66 + Math.random() * 20,
-        rot: Math.round(Math.random() * 30 - 15),
-        z: zTop.current,
-      })
-    );
-    setNoteText("");
-    setNoteOpen(false);
-    say(c.noteThanks[Math.floor(Math.random() * c.noteThanks.length)]);
-  };
-  const deskPoint = (e: React.PointerEvent) => {
-    const r = deskRef.current?.getBoundingClientRect();
-    if (!r) return { x: 0, y: 0 };
-    return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
-  };
-  const grabNote = (note: Note) => (e: React.PointerEvent) => {
-    e.preventDefault();
-    const p = deskPoint(e);
-    zTop.current += 1;
-    setNotes((n) => n.map((q) => (q.id === note.id ? { ...q, z: zTop.current } : q)));
-    setDrag({ id: note.id, dx: p.x - note.x, dy: p.y - note.y });
-  };
-  const onMove = (e: React.PointerEvent) => {
-    if (!drag) return;
-    const p = deskPoint(e);
-    setNotes((n) =>
-      n.map((q) =>
-        q.id === drag.id
-          ? { ...q, x: Math.min(96, Math.max(4, p.x - drag.dx)), y: Math.min(94, Math.max(6, p.y - drag.dy)) }
-          : q
-      )
-    );
+    if (sending) return;
+    setSending(true);
+    try {
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text, from: noteFrom.trim() || c.fromPh, token: tsToken.current }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { notes?: BoardNote[]; error?: string };
+      if (!res.ok) {
+        const msg = data.error === "too_fast" ? c.noteTooFast : data.error === "rejected" ? c.noteRejected : c.noteFailed;
+        say(msg, 2600);
+        return;
+      }
+      if (data.notes) {
+        setBoard(data.notes);
+        setBoardState("ready");
+      }
+      setNoteText("");
+      setPadTab("board");
+      say(c.noteThanks[Math.floor(Math.random() * c.noteThanks.length)]);
+    } catch {
+      say(c.noteFailed, 2600);
+    } finally {
+      setSending(false);
+      tsToken.current = "";
+      const w = window as unknown as { turnstile?: Turnstile };
+      if (tsId.current) w.turnstile?.reset(tsId.current);
+    }
   };
 
   const segStarts = c.paragraph.map((_, i) => c.paragraph.slice(0, i).reduce((sum, [t]) => sum + Array.from(t).length, 0));
 
   return (
-    <main className="dk-page" onPointerMove={onMove} onPointerUp={() => setDrag(null)}>
+    <main className="dk-page">
       <section className="dk-hero">
         <h1 className="dk-title">{c.title}</h1>
 
         <div className="dk-deskwrap">
-          <div className="dk-desk" ref={deskRef}>
+          <div className="dk-desk">
             <img className="dk-desk-img" src={`${IMG}/desk.webp`} alt="" draggable={false} />
             <div className="dk-glow" aria-hidden="true">
               <span className="dk-glow-lamp" />
@@ -405,12 +446,6 @@ export default function DeskHome() {
               <span className="dk-hint" style={{ left: "8%", top: "26%", rotate: "-16.4deg" }}>{c.hintLaptop}</span>
             </button>
 
-            {notes.map((n) => (
-              <span key={n.id} className="dk-note" onPointerDown={grabNote(n)} style={{ left: `${n.x}%`, top: `${n.y}%`, zIndex: n.z, rotate: `${n.rot}deg`, background: n.color }}>
-                {n.text}
-                <small>{c.from} {n.from}</small>
-              </span>
-            ))}
           </div>
 
           <img className="dk-me" src={`${IMG}/backview.webp`} alt="Yaya from behind, sitting at her desk" draggable={false} />
@@ -421,15 +456,43 @@ export default function DeskHome() {
           {noteOpen && (
             <div className="dk-notepad">
               <button type="button" className="dk-x" onClick={() => setNoteOpen(false)} aria-label="Close the note">×</button>
-              <label>
-                {c.noteTitle}
-                <input value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={60} placeholder={c.notePh} />
-              </label>
-              <label className="dk-from">
-                {c.from}
-                <input value={noteFrom} onChange={(e) => setNoteFrom(e.target.value)} maxLength={20} placeholder={c.fromPh} />
-              </label>
-              <button type="button" className="dk-stick" onClick={stickNote}>{c.stick}</button>
+              <div className="dk-padtabs" role="tablist">
+                <button type="button" role="tab" aria-selected={padTab === "write"} onClick={() => setPadTab("write")}>{c.tabWrite}</button>
+                <button type="button" role="tab" aria-selected={padTab === "board"} onClick={() => setPadTab("board")}>
+                  {c.tabBoard}{boardState === "ready" ? ` (${board.length})` : ""}
+                </button>
+              </div>
+              {padTab === "write" ? (
+                <>
+                  <label>
+                    {c.noteTitle}
+                    <input value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={60} placeholder={c.notePh} />
+                  </label>
+                  <label className="dk-from">
+                    {c.from}
+                    <input value={noteFrom} onChange={(e) => setNoteFrom(e.target.value)} maxLength={20} placeholder={c.fromPh} />
+                  </label>
+                  {TURNSTILE_KEY && <div ref={tsBox} className="dk-turnstile" />}
+                  <button type="button" className="dk-stick" onClick={stickNote} disabled={sending}>{sending ? c.sending : c.stick}</button>
+                </>
+              ) : (
+                <>
+                  {boardState === "loading" && <p className="dk-board-msg">{c.boardLoading}</p>}
+                  {boardState === "error" && <p className="dk-board-msg">{c.boardError}</p>}
+                  {boardState === "ready" && board.length === 0 && <p className="dk-board-msg">{c.boardEmpty}</p>}
+                  {board.length > 0 && (
+                    <div className="dk-board">
+                      {board.map((n, i) => (
+                        <div key={n.id} className="dk-board-note" style={{ background: n.color, rotate: `${((n.id * 37) % 7) - 3}deg`, animationDelay: `${i * 30}ms` }}>
+                          {n.text}
+                          <small>{c.from} {n.author}</small>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <p className="dk-board-meta">{c.boardMeta}</p>
+                </>
+              )}
             </div>
           )}
         </div>

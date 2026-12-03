@@ -41,6 +41,16 @@ export type DeskCopy = {
   peek: string;
   noteThanks: string[];
   writeFirst: string;
+  tabWrite: string;
+  tabBoard: string;
+  boardEmpty: string;
+  boardLoading: string;
+  boardError: string;
+  boardMeta: string;
+  sending: string;
+  noteTooFast: string;
+  noteRejected: string;
+  noteFailed: string;
   langSay: string;
   dialogue: string[];
 };
@@ -156,6 +166,16 @@ export const deskCopy: Record<Lang, DeskCopy> = {
     peek: "is it just me, or is it awkward when people watch me work 😅",
     noteThanks: ["keeping this forever 🥹", "okay this made my day"],
     writeFirst: "write something first 👀",
+    tabWrite: "write",
+    tabBoard: "see notes",
+    boardEmpty: "no notes yet. be the first one!",
+    boardLoading: "fetching the notes…",
+    boardError: "the board can't be reached right now. try again later?",
+    boardMeta: "the 20 latest notes from visitors",
+    sending: "sticking…",
+    noteTooFast: "whoa, that's a lot of notes. take a little break first 😄",
+    noteRejected: "hmm, let's keep it kind and link-free, okay?",
+    noteFailed: "oops, the note didn't stick. try again?",
     langSay: "switched to English 🇬🇧",
     dialogue: [
       "Thank you for being here! Most days, you'll find me tinkering with visuals and bringing intention into every digital experience I create. I love crafting visuals that feel human and thoughtfully made.",
@@ -272,6 +292,16 @@ export const deskCopy: Record<Lang, DeskCopy> = {
     peek: "aku doang atau emang canggung ya kalau diliatin pas kerja 😅",
     noteThanks: ["bakal kusimpan selamanya 🥹", "duh, ini bikin hariku"],
     writeFirst: "tulis sesuatu dulu 👀",
+    tabWrite: "tulis",
+    tabBoard: "lihat notes",
+    boardEmpty: "belum ada notes. jadi yang pertama, yuk!",
+    boardLoading: "lagi ambil notes…",
+    boardError: "papannya belum bisa dibuka. coba lagi nanti, ya?",
+    boardMeta: "20 notes terbaru dari para pengunjung",
+    sending: "menempel…",
+    noteTooFast: "wah, banyak banget notesnya. istirahat dulu sebentar 😄",
+    noteRejected: "hmm, tulis yang baik-baik dan tanpa link, ya?",
+    noteFailed: "yah, notesnya belum nempel. coba lagi?",
     langSay: "oke, pakai Bahasa Indonesia ya 🇮🇩",
     dialogue: [
       "Makasih udah mampir! Hari-hariku biasanya diisi ngulik visual dan memastikan tiap pengalaman digital yang kubuat punya maksud. Aku suka bikin visual yang terasa manusiawi dan dibuat dengan penuh pertimbangan.",
