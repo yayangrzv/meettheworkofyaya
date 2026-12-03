@@ -150,8 +150,11 @@ export default function IntroBlock() {
           onMouseLeave={() => tag !== "copied" && setTag("size")}
           aria-label={c.copyLabel}
         >
-          <span className="in-tag" aria-live="polite">
+          <span className="in-tag" aria-hidden="true">
             {tagText}
+          </span>
+          <span className="in-sr" role="status">
+            {tag === "copied" ? c.tagCopied : ""}
           </span>
           Yaya.
           <i className="c1" />

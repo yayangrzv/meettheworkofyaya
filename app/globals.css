@@ -1118,3 +1118,4 @@ a.wk-card:hover { transform: translateY(-6px) rotate(-0.6deg); box-shadow: 8px 1
   .dk-header, .in-dim, .in-hl, .in-name, .hw-card, .hw-inner { transition: none; }
   .in-pv, .in-px, .in-wave .in-name { animation: none; }
 }
+.in-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
