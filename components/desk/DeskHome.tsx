@@ -53,6 +53,8 @@ function FolderIcon({ papers }: { papers?: boolean }) {
   );
 }
 
+type AudioCtor = typeof AudioContext;
+
 export default function DeskHome() {
   const { lang } = useLang();
   const { theme, toggleTheme } = useTheme();
@@ -82,6 +84,56 @@ export default function DeskHome() {
   const hiRef = useRef<() => void>(() => {});
   const timers = useRef<{ bubble?: number; peek?: number; type?: number; misc?: number }>({});
   const zTop = useRef(10);
+  const audio = useRef<AudioContext | null>(null);
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const m = localStorage.getItem("yaya-sound") === "off";
+      mutedRef.current = m;
+      setMuted(m); // eslint-disable-line react-hooks/set-state-in-effect
+    } catch {}
+  }, []);
+  const toggleSound = () => {
+    const m = !mutedRef.current;
+    mutedRef.current = m;
+    setMuted(m);
+    try {
+      localStorage.setItem("yaya-sound", m ? "off" : "on");
+    } catch {}
+  };
+
+  // Arcade-style "nye nye" voice: a short square blip per syllable, pitch nudged by the letter.
+  const blip = (ch?: string) => {
+    if (mutedRef.current || !ch || !/[a-z0-9]/i.test(ch)) return;
+    try {
+      const AC: AudioCtor | undefined =
+        window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext;
+      if (!AC) return;
+      audio.current ??= new AC();
+      const ac = audio.current;
+      if (ac.state === "suspended") void ac.resume();
+      const t = ac.currentTime;
+      const f = 520 + (ch.toLowerCase().charCodeAt(0) % 7) * 34 + Math.random() * 30;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      const lp = ac.createBiquadFilter();
+      o.type = "square";
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 0.82, t + 0.07);
+      lp.type = "lowpass";
+      lp.frequency.value = 2200;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.05, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+      o.connect(lp);
+      lp.connect(g);
+      g.connect(ac.destination);
+      o.start(t);
+      o.stop(t + 0.09);
+    } catch {}
+  };
 
   const say = useCallback((text: string, ms = 2400) => {
     window.clearTimeout(timers.current.bubble);
@@ -170,13 +222,15 @@ export default function DeskHome() {
     window.clearTimeout(timers.current.peek);
     setBubble("");
     setDlg({ open: true, idx, chars: 0 });
-    const len = c.dialogue[idx].length;
+    const text = c.dialogue[idx];
+    const len = text.length;
+    let chars = 0;
+    let tick = 0;
     timers.current.type = window.setInterval(() => {
-      setDlg((d) => {
-        const chars = Math.min(len, d.chars + 2);
-        if (chars >= len) window.clearInterval(timers.current.type);
-        return { ...d, chars };
-      });
+      chars = Math.min(len, chars + 2);
+      if (tick++ % 3 === 0) blip(text[chars - 1]);
+      if (chars >= len) window.clearInterval(timers.current.type);
+      setDlg((d) => ({ ...d, chars }));
     }, 24);
   };
   useEffect(() => {
@@ -398,6 +452,11 @@ export default function DeskHome() {
                 </div>
               )}
             </div>
+            <button type="button" className="dk-x dk-sound" onClick={toggleSound} aria-label={muted ? "Turn Yaya's voice on" : "Mute Yaya's voice"} title={muted ? "Turn Yaya's voice on" : "Mute Yaya's voice"}>
+              <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={muted ? "M4 10h4l5-4v16l-5-4H4zM17 11l5 6M22 11l-5 6" : "M4 10h4l5-4v16l-5-4H4zM17 10c1.6 1.8 1.6 6.2 0 8M20 7c3 3.5 3 10.5 0 14"} />
+              </svg>
+            </button>
             <button type="button" className="dk-x dk-dialog-x" onClick={closeDlg} aria-label="Close the conversation">x</button>
           </div>
         )}

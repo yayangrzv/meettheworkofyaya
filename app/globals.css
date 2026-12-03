@@ -617,6 +617,7 @@ button:focus-visible,
 }
 .dk-choices button:hover { background: var(--dk-chip); }
 .dk-dialog-x { right: 12px; top: 10px; }
+.dk-sound { right: 56px; top: 10px; color: var(--dk-ink); }
 @media (max-width: 760px) {
   .dk-dialog { height: 300px; padding: 14px 16px; align-items: stretch; }
   .dk-bob { position: absolute; left: 14px; top: 8px; width: 56px; }
