@@ -13,7 +13,7 @@
       "binding": "DB",
       "database_name": "yaya-notes",
       // Paste the Database ID from Cloudflare: Storage & Databases -> D1 -> yaya-notes.
-      "database_id": "PASTE_D1_DATABASE_ID_HERE"
+      "database_id": "57392bab-a833-41e6-ab27-1cd534b76c88"
     }
   ],
   "vars": {

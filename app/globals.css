@@ -542,11 +542,16 @@ button:focus-visible,
 
 .dk-bubble {
   position: absolute;
-  left: 62%;
+  left: 50%;
+  translate: -50% 0;
   top: 30%;
   z-index: 90;
   margin: 0;
-  white-space: nowrap;
+  width: max-content;
+  max-width: min(560px, calc(100% - 24px));
+  box-sizing: border-box;
+  text-align: center;
+  white-space: normal;
   padding: 6px 18px;
   border: 2px solid #111;
   border-radius: 18px 18px 18px 4px;
@@ -679,7 +684,7 @@ button:focus-visible,
 .dk-skill { font-size: 21px; line-height: 29px; color: var(--dk-ink); }
 @media (max-width: 760px) {
   .dk-about { grid-template-columns: minmax(0, 1fr); }
-  .dk-bubble { left: 50%; top: 4%; translate: -50% 0; white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; font-size: 22px; border-radius: 18px; }
+  .dk-bubble { top: 4%; font-size: 22px; border-radius: 18px; }
   .dk-notepad { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; rotate: 0deg; z-index: 200; }
 }
 .dk-blue { color: var(--dk-blue); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
