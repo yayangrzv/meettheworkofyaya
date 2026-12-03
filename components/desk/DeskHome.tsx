@@ -397,7 +397,7 @@ export default function DeskHome() {
               <span className="dk-hint" style={{ left: "4%", top: "2%", rotate: "-6deg" }}>{lampOn ? c.lampOn : c.lampOff}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in" }} onClick={() => setStripOpen(true)} aria-label="Look closer at the photobooth strip">
+            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in", zIndex: 5 }} onClick={() => setStripOpen(true)} aria-label="Look closer at the photobooth strip">
               <Duo name="frame" />
             </button>
 
