@@ -655,9 +655,6 @@ export default function DeskHome() {
                   )
                 )}
               </div>
-                  </div>
-                </>
-              )}
             </div>
           </div>
         </div>
