@@ -860,11 +860,14 @@ button:focus-visible,
 }
 .mx-yt:hover { text-decoration: underline; }
 @media (max-width: 520px) {
-  .mx-win { margin-top: 12px; }
-  .mx-main { justify-content: center; }
+  .mx-win { width: calc(100% - 12px); margin: 8px auto 16px; }
+  .mx-main { justify-content: center; padding: 10px; }
   .mx-side { flex-basis: 100%; }
-  .mx-btn { width: 40px; }
-  .mx-play { width: 50px; }
+  .mx-transport { flex-wrap: nowrap; gap: 5px; padding: 0 10px 12px; }
+  .mx-gap { display: none; }
+  .mx-btn, .mx-play { flex: 1 1 0; width: auto; min-width: 0; }
+  .mx-play { flex-grow: 1.4; }
+  .mx-eq { gap: 8px; padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mx-marquee > span.is-on, .mx-eq.is-on .mx-rail b, .mx-dot.is-on, .mx-screen-note { animation: none; }
