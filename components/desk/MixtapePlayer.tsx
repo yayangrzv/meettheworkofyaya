@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { useLang } from "@/lib/lang-context";
 
 /** Yaya's playlist on YouTube Music. Songs added to it show up here on their own. */
@@ -69,6 +69,7 @@ const EQ = ["60", "170", "310", "600", "1K", "3K", "6K", "12K", "14K", "16K"];
 const COPY = {
   en: {
     minimize: "Minimize the player",
+    drag: "Drag to move the player",
     expand: "Open the full player",
     close: "Close the player",
     eqBtn: "Show the equalizer",
@@ -97,6 +98,7 @@ const COPY = {
   },
   id: {
     minimize: "Kecilkan pemutar",
+    drag: "Geser untuk memindahkan pemutar",
     expand: "Buka pemutar penuh",
     close: "Tutup pemutar",
     eqBtn: "Tampilkan equalizer",
@@ -169,6 +171,59 @@ export default function MixtapePlayer({ mode, onMinimize, onExpand, onClose }: P
   const [showEq, setShowEq] = useState(false);
   const [showPl, setShowPl] = useState(true);
   const seeking = useRef(false);
+
+  // The docked player can be dragged anywhere; its spot is kept for this visit.
+  const winRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem("yaya-mixtape-pos") || "null");
+      return v && Number.isFinite(v.x) && Number.isFinite(v.y) ? v : null;
+    } catch {
+      return null;
+    }
+  });
+  const drag = useRef<{ dx: number; dy: number } | null>(null);
+  const clampPos = (x: number, y: number) => {
+    const el = winRef.current;
+    const w = el?.offsetWidth ?? 220;
+    const h = el?.offsetHeight ?? 300;
+    return {
+      x: Math.min(Math.max(8, x), window.innerWidth - w - 8),
+      y: Math.min(Math.max(8, y), window.innerHeight - h - 8),
+    };
+  };
+  const onGripDown = (e: ReactPointerEvent) => {
+    const r = winRef.current?.getBoundingClientRect();
+    if (!r) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+  };
+  const onGripMove = (e: ReactPointerEvent) => {
+    if (!drag.current) return;
+    setPos(clampPos(e.clientX - drag.current.dx, e.clientY - drag.current.dy));
+  };
+  const onGripUp = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    setPos((v) => {
+      try {
+        sessionStorage.setItem("yaya-mixtape-pos", JSON.stringify(v));
+      } catch {
+        /* private mode */
+      }
+      return v;
+    });
+  };
+  // Keep a saved spot on screen after the window shrinks (e.g. a phone rotating).
+  useEffect(() => {
+    if (mode !== "mini" || !pos) return;
+    const fit = () => setPos((v) => (v ? clampPos(v.x, v.y) : v));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   const sync = useCallback(() => {
     const p = playerRef.current;
@@ -302,7 +357,13 @@ export default function MixtapePlayer({ mode, onMinimize, onExpand, onClose }: P
   };
 
   return (
-    <div className={`mx-win mx-${mode}`} role="region" aria-label="Mixtape player">
+    <div
+      ref={winRef}
+      className={`mx-win mx-${mode}`}
+      role="region"
+      aria-label="Mixtape player"
+      style={mode === "mini" && pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined}
+    >
       {/* main panel */}
       <div className="mx-bar mx-top">
         <span className="mx-grip" aria-hidden="true" />
@@ -391,15 +452,34 @@ export default function MixtapePlayer({ mode, onMinimize, onExpand, onClose }: P
       </div>
 
       <div className="mx-transport">
+        <span
+          className="mx-drag"
+          onPointerDown={onGripDown}
+          onPointerMove={onGripMove}
+          onPointerUp={onGripUp}
+          onPointerCancel={onGripUp}
+          title={t.drag}
+          aria-hidden="true"
+        />
         <button type="button" className="mx-btn" onClick={onPrev} disabled={!ready} aria-label={t.prev}><Svg d={Icon.prev} /></button>
         <button type="button" className="mx-btn mx-play" onClick={() => (playing ? p()?.pauseVideo() : p()?.playVideo())} disabled={!ready} aria-label={playing ? t.pause : t.play}>
           <Svg d={playing ? Icon.pause : Icon.play} />
         </button>
-        <button type="button" className="mx-btn" onClick={() => p()?.stopVideo()} disabled={!ready} aria-label={t.stop}><Svg d={Icon.stop} /></button>
+        <button type="button" className="mx-btn mx-stop" onClick={() => p()?.stopVideo()} disabled={!ready} aria-label={t.stop}><Svg d={Icon.stop} /></button>
         <button type="button" className="mx-btn" onClick={() => p()?.nextVideo()} disabled={!ready} aria-label={t.next}><Svg d={Icon.next} /></button>
         <span className="mx-gap" aria-hidden="true" />
         <button type="button" className={`mx-btn mx-tog${shuffle ? " is-on" : ""}`} onClick={toggleShuffle} disabled={!ready} aria-label={t.shuffle} aria-pressed={shuffle}><Svg d={Icon.shuffle} /></button>
         <button type="button" className={`mx-btn mx-tog${loop ? " is-on" : ""}`} onClick={toggleLoop} disabled={!ready} aria-label={t.loop} aria-pressed={loop}><Svg d={Icon.loop} /></button>
+        {mode === "mini" && (
+          <>
+            <button type="button" className="mx-btn mx-small" onClick={onExpand} aria-label={t.expand} title={t.expand}>
+              <Svg d={<rect x="5" y="5" width="14" height="14" rx="2" />} />
+            </button>
+            <button type="button" className="mx-btn mx-small" onClick={onClose} aria-label={t.close} title={t.close}>
+              <Svg d={<path d="M6 6l12 12M18 6 6 18" />} />
+            </button>
+          </>
+        )}
       </div>
 
       {/* equalizer (decorative) */}

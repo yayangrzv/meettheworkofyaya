@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import IntroBlock from "./IntroBlock";
 import HowIWork from "./HowIWork";
-import MixtapePlayer from "./MixtapePlayer";
+import { useMusic } from "@/lib/music-context";
 import { useTheme } from "@/lib/theme-context";
 import { deskCopy } from "@/lib/desk-copy";
 
@@ -87,9 +87,7 @@ export default function DeskHome() {
 
   const [bubble, setBubble] = useState("");
   const [laptopOpen, setLaptopOpen] = useState(false);
-  // The mixtape player sits on the desk ("open"), docks in a corner ("mini"), or is off.
-  const [music, setMusic] = useState<"off" | "open" | "mini">("off");
-  const dockMusic = () => setMusic((m) => (m === "open" ? "mini" : m));
+  const music = useMusic();
   const [stripOpen, setStripOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
@@ -217,7 +215,6 @@ export default function DeskHome() {
       setLaptopOpen(false);
       setStripOpen(false);
       setNoteOpen(false);
-      setMusic((m) => (m === "open" ? "mini" : m));
       window.clearInterval(timers.current.type);
       setDlg((d) => ({ ...d, open: false }));
     };
@@ -227,9 +224,8 @@ export default function DeskHome() {
 
   /* ---------- dialogue ---------- */
   // Only one overlay at a time (laptop, strip, note, dialogue, or the header menu on phones).
-  const only = (name: "laptop" | "strip" | "note" | "dlg" | "music") => {
-    // The player keeps playing: it only steps aside into its corner dock.
-    if (name !== "music") dockMusic();
+  // (The mixtape player hears the same event and tucks itself into its dock.)
+  const only = (name: "laptop" | "strip" | "note" | "dlg") => {
     if (name !== "laptop") setLaptopOpen(false);
     if (name !== "strip") setStripOpen(false);
     if (name !== "note") setNoteOpen(false);
@@ -241,8 +237,8 @@ export default function DeskHome() {
   };
   useEffect(() => {
     const onOverlay = (e: Event) => {
-      if ((e as CustomEvent<string>).detail !== "menu") return;
-      setMusic((m) => (m === "open" ? "mini" : m));
+      const who = (e as CustomEvent<string>).detail;
+      if (who !== "menu" && who !== "music") return;
       setLaptopOpen(false);
       setStripOpen(false);
       setNoteOpen(false);
@@ -319,10 +315,7 @@ export default function DeskHome() {
     say(c.plant, 2200);
     window.setTimeout(() => setWatering(false), 1000);
   };
-  const openMusic = () => {
-    only("music");
-    setMusic("open");
-  };
+  const openMusic = () => music.open();
 
   const unzip = () => {
     setFloaties(
@@ -504,15 +497,6 @@ export default function DeskHome() {
           <button type="button" className="dk-me-hit" onClick={() => typeLine(0)} onPointerEnter={onPeek} onPointerLeave={onUnpeek} aria-label="Say hi to Yaya" />
 
           {bubble && <p className="dk-bubble" role="status">{bubble}</p>}
-
-          {music !== "off" && (
-            <MixtapePlayer
-              mode={music}
-              onMinimize={() => setMusic("mini")}
-              onExpand={openMusic}
-              onClose={() => setMusic("off")}
-            />
-          )}
 
           {noteOpen && (
             <div className="dk-notepad">
