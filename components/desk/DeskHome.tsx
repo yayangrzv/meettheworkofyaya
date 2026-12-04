@@ -264,12 +264,13 @@ export default function DeskHome() {
 
   /* ---------- desk objects ---------- */
   const toggleLamp = () => {
+    playSfx("lamp");
     toggleTheme();
     say(lampOn ? c.lampSayOff : c.lampSayOn, 2000);
   };
   // Short sound effects for the desk; they follow the same mute switch as Yaya's voice.
   const sfx = useRef<Record<string, HTMLAudioElement>>({});
-  const playSfx = (name: "slurp" | "bubble") => {
+  const playSfx = (name: "slurp" | "bubble" | "book" | "lamp") => {
     if (mutedRef.current) return;
     try {
       const a = (sfx.current[name] ??= new Audio(`/sounds/${name}.mp3`));
@@ -431,7 +432,7 @@ export default function DeskHome() {
               </span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "12.8%", top: "55.7%", width: "16.27%", transformOrigin: "0 0", rotate: "-8deg" }} onClick={() => { if (!noteOpen) only("note"); setNoteOpen((v) => !v); }} aria-label="Write Yaya a sticky note">
+            <button type="button" className="dk-obj" style={{ left: "12.8%", top: "55.7%", width: "16.27%", transformOrigin: "0 0", rotate: "-8deg" }} onClick={() => { if (!noteOpen) { only("note"); playSfx("book"); } setNoteOpen((v) => !v); }} aria-label="Write Yaya a sticky note">
               <Duo name="sticky" />
               <span className="dk-hint" style={{ left: "10%", top: "-12%" }}>{c.hintNote}</span>
             </button>
@@ -529,7 +530,7 @@ export default function DeskHome() {
               {lineDone && lastLine && (
                 <div className="dk-choices">
                   <button type="button" onClick={() => { closeDlg(); router.push("/works/"); }}>{c.choices[0]}</button>
-                  <button type="button" onClick={() => { only("note"); setNoteOpen(true); }}>{c.choices[1]}</button>
+                  <button type="button" onClick={() => { only("note"); playSfx("book"); setNoteOpen(true); }}>{c.choices[1]}</button>
                   <button type="button" onClick={() => { closeDlg(); say(c.bye, 2200); }}>{c.choices[2]}</button>
                 </div>
               )}
