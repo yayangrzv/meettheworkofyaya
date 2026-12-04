@@ -68,7 +68,11 @@ const EQ = ["60", "170", "310", "600", "1K", "3K", "6K", "12K", "14K", "16K"];
 
 const COPY = {
   en: {
-    back: "back to folders",
+    minimize: "Minimize the player",
+    expand: "Open the full player",
+    close: "Close the player",
+    eqBtn: "Show the equalizer",
+    plBtn: "Show the playlist",
     loading: "warming up the tapes…",
     offline: "the player couldn't load. check your connection and try again 🙏",
     playing: "♪ now playing",
@@ -92,7 +96,11 @@ const COPY = {
     volume: "Volume",
   },
   id: {
-    back: "kembali ke folder",
+    minimize: "Kecilkan pemutar",
+    expand: "Buka pemutar penuh",
+    close: "Tutup pemutar",
+    eqBtn: "Tampilkan equalizer",
+    plBtn: "Tampilkan playlist",
     loading: "lagi nyiapin kasetnya…",
     offline: "pemutarnya gagal dimuat. cek koneksi lalu coba lagi ya 🙏",
     playing: "♪ lagi diputar",
@@ -133,7 +141,14 @@ const Svg = ({ d }: { d: ReactNode }) => (
   </svg>
 );
 
-export default function MixtapePlayer({ onBack }: { onBack: () => void }) {
+type Props = {
+  mode: "open" | "mini";
+  onMinimize: () => void;
+  onExpand: () => void;
+  onClose: () => void;
+};
+
+export default function MixtapePlayer({ mode, onMinimize, onExpand, onClose }: Props) {
   const { lang } = useLang();
   const t = COPY[lang === "id" ? "id" : "en"];
 
@@ -151,6 +166,8 @@ export default function MixtapePlayer({ onBack }: { onBack: () => void }) {
   const [vol, setVol] = useState(70);
   const [shuffle, setShuffle] = useState(false);
   const [loop, setLoop] = useState(true);
+  const [showEq, setShowEq] = useState(false);
+  const [showPl, setShowPl] = useState(true);
   const seeking = useRef(false);
 
   const sync = useCallback(() => {
@@ -285,13 +302,28 @@ export default function MixtapePlayer({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="mx-win" role="region" aria-label="Mixtape player">
+    <div className={`mx-win mx-${mode}`} role="region" aria-label="Mixtape player">
       {/* main panel */}
-      <div className="mx-bar">
+      <div className="mx-bar mx-top">
         <span className="mx-grip" aria-hidden="true" />
         <span>mixtape.exe ⚡</span>
-        <button type="button" onClick={onBack} aria-label={t.back}>
-          <span aria-hidden="true">←</span> {t.back}
+        {mode === "open" && (
+          <>
+            <button type="button" className={`mx-chip${showEq ? " is-on" : ""}`} onClick={() => setShowEq((v) => !v)} aria-pressed={showEq} aria-label={t.eqBtn}>EQ</button>
+            <button type="button" className={`mx-chip${showPl ? " is-on" : ""}`} onClick={() => setShowPl((v) => !v)} aria-pressed={showPl} aria-label={t.plBtn}>PL</button>
+          </>
+        )}
+        {mode === "open" ? (
+          <button type="button" className="mx-wbtn" onClick={onMinimize} aria-label={t.minimize} title={t.minimize}>
+            <Svg d={<path d="M6 17h12" />} />
+          </button>
+        ) : (
+          <button type="button" className="mx-wbtn" onClick={onExpand} aria-label={t.expand} title={t.expand}>
+            <Svg d={<rect x="5" y="5" width="14" height="14" rx="2" />} />
+          </button>
+        )}
+        <button type="button" className="mx-wbtn" onClick={onClose} aria-label={t.close} title={t.close}>
+          <Svg d={<path d="M6 6l12 12M18 6 6 18" />} />
         </button>
       </div>
 
@@ -371,6 +403,7 @@ export default function MixtapePlayer({ onBack }: { onBack: () => void }) {
       </div>
 
       {/* equalizer (decorative) */}
+      <div className="mx-panel" hidden={mode === "mini" || !showEq}>
       <div className="mx-bar mx-sub">
         <span className="mx-grip" aria-hidden="true" />
         <span>{t.eq}</span>
@@ -388,7 +421,10 @@ export default function MixtapePlayer({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
+      </div>
+
       {/* playlist */}
+      <div className="mx-panel" hidden={mode === "mini" || !showPl}>
       <div className="mx-bar mx-sub">
         <span className="mx-grip" aria-hidden="true" />
         <span>{t.playlist}</span>
@@ -419,6 +455,7 @@ export default function MixtapePlayer({ onBack }: { onBack: () => void }) {
       <a className="mx-yt" href={`https://music.youtube.com/playlist?list=${PLAYLIST}`} target="_blank" rel="noopener noreferrer">
         {t.openYT}
       </a>
+      </div>
     </div>
   );
 }

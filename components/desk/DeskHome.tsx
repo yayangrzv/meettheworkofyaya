@@ -87,7 +87,9 @@ export default function DeskHome() {
 
   const [bubble, setBubble] = useState("");
   const [laptopOpen, setLaptopOpen] = useState(false);
-  const [mixtape, setMixtape] = useState(false);
+  // The mixtape player sits on the desk ("open"), docks in a corner ("mini"), or is off.
+  const [music, setMusic] = useState<"off" | "open" | "mini">("off");
+  const dockMusic = () => setMusic((m) => (m === "open" ? "mini" : m));
   const [stripOpen, setStripOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
@@ -215,6 +217,7 @@ export default function DeskHome() {
       setLaptopOpen(false);
       setStripOpen(false);
       setNoteOpen(false);
+      setMusic((m) => (m === "open" ? "mini" : m));
       window.clearInterval(timers.current.type);
       setDlg((d) => ({ ...d, open: false }));
     };
@@ -224,7 +227,9 @@ export default function DeskHome() {
 
   /* ---------- dialogue ---------- */
   // Only one overlay at a time (laptop, strip, note, dialogue, or the header menu on phones).
-  const only = (name: "laptop" | "strip" | "note" | "dlg") => {
+  const only = (name: "laptop" | "strip" | "note" | "dlg" | "music") => {
+    // The player keeps playing: it only steps aside into its corner dock.
+    if (name !== "music") dockMusic();
     if (name !== "laptop") setLaptopOpen(false);
     if (name !== "strip") setStripOpen(false);
     if (name !== "note") setNoteOpen(false);
@@ -237,6 +242,7 @@ export default function DeskHome() {
   useEffect(() => {
     const onOverlay = (e: Event) => {
       if ((e as CustomEvent<string>).detail !== "menu") return;
+      setMusic((m) => (m === "open" ? "mini" : m));
       setLaptopOpen(false);
       setStripOpen(false);
       setNoteOpen(false);
@@ -313,6 +319,11 @@ export default function DeskHome() {
     say(c.plant, 2200);
     window.setTimeout(() => setWatering(false), 1000);
   };
+  const openMusic = () => {
+    only("music");
+    setMusic("open");
+  };
+
   const unzip = () => {
     setFloaties(
       Array.from({ length: 22 }, (_, i) => ({
@@ -458,7 +469,7 @@ export default function DeskHome() {
               <span className="dk-hint" style={{ left: "10%", top: "-12%" }}>{c.hintNote}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => { only("laptop"); setMixtape(false); setLaptopOpen(true); }} aria-label="Open Yaya's laptop to see her folders">
+            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => { only("laptop"); setLaptopOpen(true); }} aria-label="Open Yaya's laptop to see her folders">
               <Duo name="laptop" />
               <span className="dk-lapspace" ref={lapScreenRef} aria-hidden="true">
               <span className="dk-screen">
@@ -493,6 +504,15 @@ export default function DeskHome() {
           <button type="button" className="dk-me-hit" onClick={() => typeLine(0)} onPointerEnter={onPeek} onPointerLeave={onUnpeek} aria-label="Say hi to Yaya" />
 
           {bubble && <p className="dk-bubble" role="status">{bubble}</p>}
+
+          {music !== "off" && (
+            <MixtapePlayer
+              mode={music}
+              onMinimize={() => setMusic("mini")}
+              onExpand={openMusic}
+              onClose={() => setMusic("off")}
+            />
+          )}
 
           {noteOpen && (
             <div className="dk-notepad">
@@ -617,27 +637,24 @@ export default function DeskHome() {
                 <span>yaya&apos;s laptop 💻</span>
                 <button type="button" onClick={() => setLaptopOpen(false)}>{c.closeLid} ×</button>
               </div>
-              {mixtape ? (
-                <MixtapePlayer onBack={() => setMixtape(false)} />
-              ) : (
-                <>
-                  <p className="dk-desktop-hint">{c.desktopHint}</p>
-                  <div className="dk-folders">
-                    {FOLDERS.map((f, i) =>
-                      f.href ? (
-                        <Link key={f.label} href={f.href} className="dk-folder">
-                          <FolderIcon papers={f.papers} />
-                          <span>{f.label}</span>
-                          <em>{c.tips[i]}</em>
-                        </Link>
-                      ) : (
-                        <button key={f.label} type="button" className="dk-folder" onClick={f.app ? () => setMixtape(true) : unzip}>
-                          {f.app ? <CassetteIcon /> : <FolderIcon />}
-                          <span>{f.label}</span>
-                          <em>{c.tips[i]}</em>
-                        </button>
-                      )
-                    )}
+              <p className="dk-desktop-hint">{c.desktopHint}</p>
+              <div className="dk-folders">
+                {FOLDERS.map((f, i) =>
+                  f.href ? (
+                    <Link key={f.label} href={f.href} className="dk-folder">
+                      <FolderIcon papers={f.papers} />
+                      <span>{f.label}</span>
+                      <em>{c.tips[i]}</em>
+                    </Link>
+                  ) : (
+                    <button key={f.label} type="button" className="dk-folder" onClick={f.app ? openMusic : unzip}>
+                      {f.app ? <CassetteIcon /> : <FolderIcon />}
+                      <span>{f.label}</span>
+                      <em>{c.tips[i]}</em>
+                    </button>
+                  )
+                )}
+              </div>
                   </div>
                 </>
               )}
