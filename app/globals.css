@@ -942,7 +942,7 @@ button:focus-visible,
   margin: 12px clamp(8px, 1.6vw, 24px) 0;
   padding: 12px clamp(14px, 2.4vw, 28px);
   border: 1.5px dashed transparent;
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--dk-ink);
   background-color: transparent;
   transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, padding 0.35s ease,
@@ -967,7 +967,7 @@ button:focus-visible,
   .dk-nav {
     display: none; position: absolute; top: calc(100% + 4px); right: 16px; z-index: 250;
     flex-direction: column; align-items: stretch; gap: 0; min-width: 220px; padding: 8px;
-    background: var(--dk-paper); border: 1.5px dashed var(--dk-line); border-radius: 16px;
+    background: var(--dk-paper); border: 1.5px dashed var(--dk-line); border-radius: 8px;
     box-shadow: 0 16px 32px rgba(0, 0, 0, 0.14);
   }
   .dk-nav.dk-nav-open { display: flex; }
@@ -1295,6 +1295,8 @@ body { background-color: var(--dk-bg); transition: background-color 0.6s; }
 :root { --dk-hl: rgba(255, 196, 92, 0.95); }
 [data-theme="dark"] { --dk-hl: rgba(150, 184, 255, 0.95); }
 .dk-me { transition: opacity 0.3s, filter 0.3s; }
+/* Only for a real mouse: on phones and tablets a tap leaves :hover stuck, which kept the desk dimmed. */
+@media (hover: hover) and (pointer: fine) {
 .dk-deskwrap:has(.dk-obj:is(:hover, :focus-visible)) .dk-obj:not(:hover, :focus-visible),
 .dk-deskwrap:has(.dk-obj:is(:hover, :focus-visible)) .dk-me,
 .dk-deskwrap:has(.dk-me-hit:is(:hover, :focus-visible)) .dk-obj {
@@ -1306,6 +1308,7 @@ body { background-color: var(--dk-bg); transition: background-color 0.6s; }
 }
 .dk-deskwrap:has(.dk-me-hit:is(:hover, :focus-visible)) .dk-me {
   filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 12px var(--dk-hl));
+}
 }
 @keyframes dk-ping {
   0%, 84%, 100% { filter: drop-shadow(10px 14px 9px rgba(0, 0, 0, 0.2)); }
