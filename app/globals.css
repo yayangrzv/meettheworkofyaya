@@ -764,9 +764,9 @@ button:focus-visible,
   animation: dk-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 /* on the desk, centred like the sticky note */
-.mx-open { position: absolute; left: 50%; top: 3%; z-index: 85; width: min(480px, 92%); translate: -50% 0; }
+.mx-open { position: absolute; left: 50%; top: 3%; z-index: 120; width: min(480px, 92%); translate: -50% 0; }
 /* docked in the corner: video, clock and buttons only, so the music keeps going */
-.mx-mini { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 95; width: 420px; }
+.mx-mini { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 95; width: 390px; }
 .mx-mini .mx-range:not(.mx-vol) { display: none; }
 .mx-mini .mx-time { font-size: 30px; }
 .mx-mini .mx-marquee { font-size: 15px; }
