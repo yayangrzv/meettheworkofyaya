@@ -202,7 +202,32 @@ export default function DeskHome() {
   }, []);
 
   /* ---------- dialogue ---------- */
+  // Only one overlay at a time (laptop, strip, note, dialogue, or the header menu on phones).
+  const only = (name: "laptop" | "strip" | "note" | "dlg") => {
+    if (name !== "laptop") setLaptopOpen(false);
+    if (name !== "strip") setStripOpen(false);
+    if (name !== "note") setNoteOpen(false);
+    if (name !== "dlg") {
+      window.clearInterval(timers.current.type);
+      setDlg((d) => (d.open ? { ...d, open: false } : d));
+    }
+    window.dispatchEvent(new CustomEvent("yaya:overlay", { detail: name }));
+  };
+  useEffect(() => {
+    const onOverlay = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== "menu") return;
+      setLaptopOpen(false);
+      setStripOpen(false);
+      setNoteOpen(false);
+      window.clearInterval(timers.current.type);
+      setDlg((d) => (d.open ? { ...d, open: false } : d));
+    };
+    window.addEventListener("yaya:overlay", onOverlay);
+    return () => window.removeEventListener("yaya:overlay", onOverlay);
+  }, []);
+
   const typeLine = (idx: number) => {
+    if (!dlg.open) only("dlg");
     window.clearInterval(timers.current.type);
     window.clearTimeout(timers.current.peek);
     setBubble("");
@@ -377,7 +402,7 @@ export default function DeskHome() {
               <span className="dk-hint" style={{ left: "4%", top: "2%", rotate: "-6deg" }}>{lampOn ? c.lampOn : c.lampOff}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in", zIndex: 5 }} onClick={() => setStripOpen(true)} aria-label="Look closer at the photobooth strip">
+            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in", zIndex: 5 }} onClick={() => { only("strip"); setStripOpen(true); }} aria-label="Look closer at the photobooth strip">
               <Duo name="frame" />
             </button>
 
@@ -392,12 +417,12 @@ export default function DeskHome() {
               </span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "12.8%", top: "55.7%", width: "16.27%", transformOrigin: "0 0", rotate: "-8deg" }} onClick={() => setNoteOpen((v) => !v)} aria-label="Write Yaya a sticky note">
+            <button type="button" className="dk-obj" style={{ left: "12.8%", top: "55.7%", width: "16.27%", transformOrigin: "0 0", rotate: "-8deg" }} onClick={() => { if (!noteOpen) only("note"); setNoteOpen((v) => !v); }} aria-label="Write Yaya a sticky note">
               <Duo name="sticky" />
               <span className="dk-hint" style={{ left: "10%", top: "-12%" }}>{c.hintNote}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => setLaptopOpen(true)} aria-label="Open Yaya's laptop to see her folders">
+            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => { only("laptop"); setLaptopOpen(true); }} aria-label="Open Yaya's laptop to see her folders">
               <Duo name="laptop" />
               <span className="dk-lapspace" ref={lapScreenRef} aria-hidden="true">
               <span className="dk-screen">
@@ -490,7 +515,7 @@ export default function DeskHome() {
               {lineDone && lastLine && (
                 <div className="dk-choices">
                   <button type="button" onClick={() => { closeDlg(); router.push("/works/"); }}>{c.choices[0]}</button>
-                  <button type="button" onClick={() => { closeDlg(); setNoteOpen(true); }}>{c.choices[1]}</button>
+                  <button type="button" onClick={() => { only("note"); setNoteOpen(true); }}>{c.choices[1]}</button>
                   <button type="button" onClick={() => { closeDlg(); say(c.bye, 2200); }}>{c.choices[2]}</button>
                 </div>
               )}
