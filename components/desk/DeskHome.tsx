@@ -267,12 +267,26 @@ export default function DeskHome() {
     toggleTheme();
     say(lampOn ? c.lampSayOff : c.lampSayOn, 2000);
   };
+  // Short sound effects for the desk; they follow the same mute switch as Yaya's voice.
+  const sfx = useRef<Record<string, HTMLAudioElement>>({});
+  const playSfx = (name: "slurp" | "bubble") => {
+    if (mutedRef.current) return;
+    try {
+      const a = (sfx.current[name] ??= new Audio(`/sounds/${name}.mp3`));
+      a.volume = 0.7;
+      a.currentTime = 0;
+      void a.play().catch(() => {});
+    } catch {}
+  };
+
   const tapCoffee = () => {
+    playSfx("slurp");
     setSip(true);
     say(c.coffee[Math.floor(Math.random() * c.coffee.length)], 2200);
     window.setTimeout(() => setSip(false), 750);
   };
   const waterPlant = () => {
+    playSfx("bubble");
     setWatering(true);
     say(c.plant, 2200);
     window.setTimeout(() => setWatering(false), 1000);
