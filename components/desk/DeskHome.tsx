@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import IntroBlock from "./IntroBlock";
 import HowIWork from "./HowIWork";
+import MixtapePlayer from "./MixtapePlayer";
 import { useTheme } from "@/lib/theme-context";
 import { deskCopy } from "@/lib/desk-copy";
 
@@ -18,12 +19,13 @@ type Turnstile = { render: (el: HTMLElement, opts: Record<string, unknown>) => s
 
 const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
-const FOLDERS: { label: string; href?: string; papers?: boolean }[] = [
+const FOLDERS: { label: string; href?: string; papers?: boolean; app?: boolean }[] = [
   { label: "Selected Works", href: "/works/", papers: true },
   { label: "About Me", href: "/about/" },
   { label: "Contact", href: "/contact/" },
   { label: "Explorations", href: "/explorations/" },
   { label: "Writing", href: "/writing/" },
+  { label: "Mixtape.exe", app: true },
   { label: "Floaties.zip" },
 ];
 
@@ -56,6 +58,24 @@ function FolderIcon({ papers }: { papers?: boolean }) {
   );
 }
 
+/** The mixtape app icon: a little cassette with a lightning sticker. */
+function CassetteIcon() {
+  return (
+    <svg width="72" height="60" viewBox="0 0 80 67" aria-hidden="true">
+      <rect x="3" y="8" width="74" height="52" rx="6" fill="#2b2420" />
+      <rect x="9" y="13" width="62" height="28" rx="3" fill="#f7a21b" />
+      <rect x="9" y="13" width="62" height="7" rx="3" fill="#ffd36b" />
+      <rect x="20" y="24" width="40" height="13" rx="6.5" fill="#fffdf9" />
+      <circle cx="28" cy="30.5" r="4" fill="#2b2420" />
+      <circle cx="52" cy="30.5" r="4" fill="#2b2420" />
+      <path d="M18 60l5-12h34l5 12z" fill="#4a3f38" />
+      <circle cx="30" cy="54" r="2" fill="#2b2420" />
+      <circle cx="50" cy="54" r="2" fill="#2b2420" />
+      <path d="M66 2 56 18h7l-5 13 13-18h-8z" fill="#ffd36b" stroke="#2b2420" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 type AudioCtor = typeof AudioContext;
 
 export default function DeskHome() {
@@ -67,6 +87,7 @@ export default function DeskHome() {
 
   const [bubble, setBubble] = useState("");
   const [laptopOpen, setLaptopOpen] = useState(false);
+  const [mixtape, setMixtape] = useState(false);
   const [stripOpen, setStripOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
@@ -437,7 +458,7 @@ export default function DeskHome() {
               <span className="dk-hint" style={{ left: "10%", top: "-12%" }}>{c.hintNote}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => { only("laptop"); setLaptopOpen(true); }} aria-label="Open Yaya's laptop to see her folders">
+            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => { only("laptop"); setMixtape(false); setLaptopOpen(true); }} aria-label="Open Yaya's laptop to see her folders">
               <Duo name="laptop" />
               <span className="dk-lapspace" ref={lapScreenRef} aria-hidden="true">
               <span className="dk-screen">
@@ -596,24 +617,30 @@ export default function DeskHome() {
                 <span>yaya&apos;s laptop 💻</span>
                 <button type="button" onClick={() => setLaptopOpen(false)}>{c.closeLid} ×</button>
               </div>
-              <p className="dk-desktop-hint">{c.desktopHint}</p>
-              <div className="dk-folders">
-                {FOLDERS.map((f, i) =>
-                  f.href ? (
-                    <Link key={f.label} href={f.href} className="dk-folder">
-                      <FolderIcon papers={f.papers} />
-                      <span>{f.label}</span>
-                      <em>{c.tips[i]}</em>
-                    </Link>
-                  ) : (
-                    <button key={f.label} type="button" className="dk-folder" onClick={unzip}>
-                      <FolderIcon />
-                      <span>{f.label}</span>
-                      <em>{c.tips[i]}</em>
-                    </button>
-                  )
-                )}
-              </div>
+              {mixtape ? (
+                <MixtapePlayer onBack={() => setMixtape(false)} />
+              ) : (
+                <>
+                  <p className="dk-desktop-hint">{c.desktopHint}</p>
+                  <div className="dk-folders">
+                    {FOLDERS.map((f, i) =>
+                      f.href ? (
+                        <Link key={f.label} href={f.href} className="dk-folder">
+                          <FolderIcon papers={f.papers} />
+                          <span>{f.label}</span>
+                          <em>{c.tips[i]}</em>
+                        </Link>
+                      ) : (
+                        <button key={f.label} type="button" className="dk-folder" onClick={f.app ? () => setMixtape(true) : unzip}>
+                          {f.app ? <CassetteIcon /> : <FolderIcon />}
+                          <span>{f.label}</span>
+                          <em>{c.tips[i]}</em>
+                        </button>
+                      )
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
