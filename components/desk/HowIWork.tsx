@@ -38,16 +38,10 @@ export default function HowIWork() {
                   </span>
                   <span className="hw-title">{st.title}</span>
                   <span className="hw-body">{st.body}</span>
-                  <span className="hw-hint" aria-hidden="true">
-                    {x.hint}
-                  </span>
                 </span>
                 <span className="hw-face hw-back" aria-hidden={!on}>
                   <span className="hw-ph">{x.ph}</span>
                   <span className="hw-cap">{x.cap}</span>
-                  <span className="hw-hint" aria-hidden="true">
-                    {x.back}
-                  </span>
                 </span>
               </button>
             </article>

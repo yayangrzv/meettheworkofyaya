@@ -23,6 +23,19 @@ export default function SiteHeader() {
   const close = () => setMenuOpen(false);
   const [scrolled, setScrolled] = useState(false);
 
+  // Opening something on the desk closes the phone menu, and opening the menu closes the desk overlays.
+  useEffect(() => {
+    const onOverlay = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== "menu") setMenuOpen(false);
+    };
+    window.addEventListener("yaya:overlay", onOverlay);
+    return () => window.removeEventListener("yaya:overlay", onOverlay);
+  }, []);
+  const toggleMenu = () => {
+    if (!menuOpen) window.dispatchEvent(new CustomEvent("yaya:overlay", { detail: "menu" }));
+    setMenuOpen(!menuOpen);
+  };
+
   // Glass pill once the page has scrolled a little.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -51,7 +64,7 @@ export default function SiteHeader() {
       <button
         type="button"
         className="dk-burger"
-        onClick={() => setMenuOpen((v) => !v)}
+        onClick={toggleMenu}
         aria-label={menuOpen ? "Close menu" : "Open menu"}
         aria-expanded={menuOpen}
         aria-controls="dk-nav"

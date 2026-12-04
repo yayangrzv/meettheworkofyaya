@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import IntroBlock from "./IntroBlock";
 import HowIWork from "./HowIWork";
+import { useMusic } from "@/lib/music-context";
 import { useTheme } from "@/lib/theme-context";
 import { deskCopy } from "@/lib/desk-copy";
 
@@ -18,12 +19,13 @@ type Turnstile = { render: (el: HTMLElement, opts: Record<string, unknown>) => s
 
 const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
-const FOLDERS: { label: string; href?: string; papers?: boolean }[] = [
+const FOLDERS: { label: string; href?: string; papers?: boolean; app?: boolean }[] = [
   { label: "Selected Works", href: "/works/", papers: true },
   { label: "About Me", href: "/about/" },
   { label: "Contact", href: "/contact/" },
   { label: "Explorations", href: "/explorations/" },
   { label: "Writing", href: "/writing/" },
+  { label: "Mixtape.exe", app: true },
   { label: "Floaties.zip" },
 ];
 
@@ -56,6 +58,24 @@ function FolderIcon({ papers }: { papers?: boolean }) {
   );
 }
 
+/** The mixtape app icon: a little cassette with a lightning sticker. */
+function CassetteIcon() {
+  return (
+    <svg width="72" height="60" viewBox="0 0 80 67" aria-hidden="true">
+      <rect x="3" y="8" width="74" height="52" rx="6" fill="#2b2420" />
+      <rect x="9" y="13" width="62" height="28" rx="3" fill="#f7a21b" />
+      <rect x="9" y="13" width="62" height="7" rx="3" fill="#ffd36b" />
+      <rect x="20" y="24" width="40" height="13" rx="6.5" fill="#fffdf9" />
+      <circle cx="28" cy="30.5" r="4" fill="#2b2420" />
+      <circle cx="52" cy="30.5" r="4" fill="#2b2420" />
+      <path d="M18 60l5-12h34l5 12z" fill="#4a3f38" />
+      <circle cx="30" cy="54" r="2" fill="#2b2420" />
+      <circle cx="50" cy="54" r="2" fill="#2b2420" />
+      <path d="M66 2 56 18h7l-5 13 13-18h-8z" fill="#ffd36b" stroke="#2b2420" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 type AudioCtor = typeof AudioContext;
 
 export default function DeskHome() {
@@ -67,10 +87,12 @@ export default function DeskHome() {
 
   const [bubble, setBubble] = useState("");
   const [laptopOpen, setLaptopOpen] = useState(false);
+  const music = useMusic();
   const [stripOpen, setStripOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [noteFrom, setNoteFrom] = useState("");
+  const [touched, setTouched] = useState(false);
   const [padTab, setPadTab] = useState<"write" | "board">("write");
   const [board, setBoard] = useState<BoardNote[]>([]);
   const [boardState, setBoardState] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -201,7 +223,34 @@ export default function DeskHome() {
   }, []);
 
   /* ---------- dialogue ---------- */
+  // Only one overlay at a time (laptop, strip, note, dialogue, or the header menu on phones).
+  // (The mixtape player hears the same event and tucks itself into its dock.)
+  const only = (name: "laptop" | "strip" | "note" | "dlg") => {
+    if (name !== "laptop") setLaptopOpen(false);
+    if (name !== "strip") setStripOpen(false);
+    if (name !== "note") setNoteOpen(false);
+    if (name !== "dlg") {
+      window.clearInterval(timers.current.type);
+      setDlg((d) => (d.open ? { ...d, open: false } : d));
+    }
+    window.dispatchEvent(new CustomEvent("yaya:overlay", { detail: name }));
+  };
+  useEffect(() => {
+    const onOverlay = (e: Event) => {
+      const who = (e as CustomEvent<string>).detail;
+      if (who !== "menu" && who !== "music") return;
+      setLaptopOpen(false);
+      setStripOpen(false);
+      setNoteOpen(false);
+      window.clearInterval(timers.current.type);
+      setDlg((d) => (d.open ? { ...d, open: false } : d));
+    };
+    window.addEventListener("yaya:overlay", onOverlay);
+    return () => window.removeEventListener("yaya:overlay", onOverlay);
+  }, []);
+
   const typeLine = (idx: number) => {
+    if (!dlg.open) only("dlg");
     window.clearInterval(timers.current.type);
     window.clearTimeout(timers.current.peek);
     setBubble("");
@@ -238,19 +287,36 @@ export default function DeskHome() {
 
   /* ---------- desk objects ---------- */
   const toggleLamp = () => {
+    playSfx("lamp");
     toggleTheme();
     say(lampOn ? c.lampSayOff : c.lampSayOn, 2000);
   };
+  // Short sound effects for the desk; they follow the same mute switch as Yaya's voice.
+  const sfx = useRef<Record<string, HTMLAudioElement>>({});
+  const playSfx = (name: "slurp" | "bubble" | "book" | "lamp") => {
+    if (mutedRef.current) return;
+    try {
+      const a = (sfx.current[name] ??= new Audio(`/sounds/${name}.mp3`));
+      a.volume = 0.7;
+      a.currentTime = 0;
+      void a.play().catch(() => {});
+    } catch {}
+  };
+
   const tapCoffee = () => {
+    playSfx("slurp");
     setSip(true);
     say(c.coffee[Math.floor(Math.random() * c.coffee.length)], 2200);
     window.setTimeout(() => setSip(false), 750);
   };
   const waterPlant = () => {
+    playSfx("bubble");
     setWatering(true);
     say(c.plant, 2200);
     window.setTimeout(() => setWatering(false), 1000);
   };
+  const openMusic = () => music.open();
+
   const unzip = () => {
     setFloaties(
       Array.from({ length: 22 }, (_, i) => ({
@@ -363,7 +429,7 @@ export default function DeskHome() {
       <section className="dk-hero">
         <h1 className="dk-title">{c.title}</h1>
 
-        <div className="dk-deskwrap">
+        <div className={`dk-deskwrap${touched ? " dk-touched" : ""}`} onPointerEnter={() => setTouched(true)} onPointerDown={() => setTouched(true)} onFocus={() => setTouched(true)}>
           <div className="dk-desk">
             <img className="dk-desk-img" src={`${IMG}/desk.webp`} alt="" draggable={false} />
             <div className="dk-glow" aria-hidden="true">
@@ -376,7 +442,7 @@ export default function DeskHome() {
               <span className="dk-hint" style={{ left: "4%", top: "2%", rotate: "-6deg" }}>{lampOn ? c.lampOn : c.lampOff}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in", zIndex: 5 }} onClick={() => setStripOpen(true)} aria-label="Look closer at the photobooth strip">
+            <button type="button" className="dk-obj" style={{ left: "66.69%", top: "4.55%", width: "10.59%", cursor: "zoom-in", zIndex: 5 }} onClick={() => { only("strip"); setStripOpen(true); }} aria-label="Look closer at the photobooth strip">
               <Duo name="frame" />
             </button>
 
@@ -391,12 +457,12 @@ export default function DeskHome() {
               </span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "12.8%", top: "55.7%", width: "16.27%", transformOrigin: "0 0", rotate: "-8deg" }} onClick={() => setNoteOpen((v) => !v)} aria-label="Write Yaya a sticky note">
+            <button type="button" className="dk-obj" style={{ left: "12.8%", top: "55.7%", width: "16.27%", transformOrigin: "0 0", rotate: "-8deg" }} onClick={() => { if (!noteOpen) { only("note"); playSfx("book"); } setNoteOpen((v) => !v); }} aria-label="Write Yaya a sticky note">
               <Duo name="sticky" />
               <span className="dk-hint" style={{ left: "10%", top: "-12%" }}>{c.hintNote}</span>
             </button>
 
-            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => setLaptopOpen(true)} aria-label="Open Yaya's laptop to see her folders">
+            <button type="button" className="dk-obj" style={{ left: "36.59%", top: "-8.38%", width: "38.44%", transformOrigin: "0 0", rotate: "16.4deg" }} ref={lapRef} onClick={() => { only("laptop"); setLaptopOpen(true); }} aria-label="Open Yaya's laptop to see her folders">
               <Duo name="laptop" />
               <span className="dk-lapspace" ref={lapScreenRef} aria-hidden="true">
               <span className="dk-screen">
@@ -489,7 +555,7 @@ export default function DeskHome() {
               {lineDone && lastLine && (
                 <div className="dk-choices">
                   <button type="button" onClick={() => { closeDlg(); router.push("/works/"); }}>{c.choices[0]}</button>
-                  <button type="button" onClick={() => { closeDlg(); setNoteOpen(true); }}>{c.choices[1]}</button>
+                  <button type="button" onClick={() => { only("note"); playSfx("book"); setNoteOpen(true); }}>{c.choices[1]}</button>
                   <button type="button" onClick={() => { closeDlg(); say(c.bye, 2200); }}>{c.choices[2]}</button>
                 </div>
               )}
@@ -565,8 +631,8 @@ export default function DeskHome() {
                       <em>{c.tips[i]}</em>
                     </Link>
                   ) : (
-                    <button key={f.label} type="button" className="dk-folder" onClick={unzip}>
-                      <FolderIcon />
+                    <button key={f.label} type="button" className="dk-folder" onClick={f.app ? openMusic : unzip}>
+                      {f.app ? <CassetteIcon /> : <FolderIcon />}
                       <span>{f.label}</span>
                       <em>{c.tips[i]}</em>
                     </button>

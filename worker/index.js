@@ -2,6 +2,8 @@
 // - Serves the static Next.js export (./out) through the ASSETS binding.
 // - /api/notes: visitors' sticky notes, stored in D1. The board keeps the 20 newest;
 //   older notes drop off the board and wait for the weekly email digest.
+// - /api/tracks?ids=a,b: song titles for the mixtape player, read from YouTube's public oEmbed
+//   (no API key needed). Cached at the edge for a day.
 // - scheduled(): sends the digest of notes that left the board, via Resend.
 //
 // Bindings (wrangler.jsonc): ASSETS, DB (D1), NOTES_TO (var).
@@ -176,9 +178,48 @@ async function sendDigest(env) {
     .run();
 }
 
+const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+async function handleTracks(request, ctx) {
+  const url = new URL(request.url);
+  const ids = [...new Set((url.searchParams.get("ids") || "").split(","))].filter((id) => YT_ID.test(id)).slice(0, 50);
+  if (!ids.length) return json({ tracks: {} });
+  const cache = caches.default;
+  const key = new Request(`${url.origin}/api/tracks?ids=${ids.join(",")}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const entries = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const res = await fetch(
+          `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`,
+          { cf: { cacheTtl: 86400, cacheEverything: true } }
+        );
+        if (!res.ok) return [id, null];
+        const o = await res.json();
+        return [id, { title: clean(o.title, 140), author: clean(o.author_name, 80).replace(/ - Topic$/, "") }];
+      } catch {
+        return [id, null];
+      }
+    })
+  );
+  const out = new Response(JSON.stringify({ tracks: Object.fromEntries(entries) }), {
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=86400" },
+  });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/tracks" || url.pathname === "/api/tracks/") {
+      try {
+        return await handleTracks(request, ctx);
+      } catch (err) {
+        console.error(err);
+        return json({ tracks: {} }, 500);
+      }
+    }
     if (url.pathname === "/api/notes" || url.pathname === "/api/notes/") {
       try {
         return await handleNotes(request, env);

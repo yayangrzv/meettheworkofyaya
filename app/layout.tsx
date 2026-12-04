@@ -4,6 +4,8 @@ import "./globals.css";
 import { LangProvider } from "@/lib/lang-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import SiteHeader from "@/components/SiteHeader";
+import NavProgress from "@/components/NavProgress";
+import { MusicProvider } from "@/lib/music-context";
 
 const reenie = Reenie_Beanie({
   variable: "--font-reenie",
@@ -54,9 +56,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased" suppressHydrationWarning>
         <ThemeProvider>
           <LangProvider>
-            <div className="ambient-bg" aria-hidden="true" />
-            <SiteHeader />
-            <div className="relative z-[1]">{children}</div>
+            <MusicProvider>
+              <div className="ambient-bg" aria-hidden="true" />
+              <NavProgress />
+              <SiteHeader />
+              <div className="relative z-[1]">{children}</div>
+            </MusicProvider>
           </LangProvider>
         </ThemeProvider>
       </body>
